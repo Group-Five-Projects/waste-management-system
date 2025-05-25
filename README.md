@@ -1,43 +1,115 @@
+# 📦 Next.js 13 Project
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-## Getting Started
+---
 
-First, run the development server:
+## 🚀 Getting Started
+
+Run the development server:
 
 ```bash
 npm run dev
-
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open your browser and visit [http://localhost:3000](http://localhost:3000) to view the app.
 
-## Commit messages
+---
 
-The commit type can include the following:
+## 📝 Commit Message Convention
 
-feat – a new feature is introduced with the changes
-fix – a bug fix has occurred
-chore – changes that do not relate to a fix or feature and don't modify src or test files (for example updating dependencies)
-refactor – refactored code that neither fixes a bug nor adds a feature
-docs – updates to documentation such as a the README or other markdown files
-style – changes that do not affect the meaning of the code, likely related to code formatting such as white-space, missing semi-colons, and so on.
-test – including new or correcting previous tests
-perf – performance improvements
-ci – continuous integration related
-build – changes that affect the build system or external dependencies
-revert – reverts a previous commit
+Use clear and descriptive commit messages. Below is a list of acceptable commit types:
 
-# Commit Message Comparisons
+| Type       | Description                                            |
+| ---------- | ------------------------------------------------------ |
+| `feat`     | A new feature                                          |
+| `fix`      | A bug fix                                              |
+| `chore`    | Maintenance tasks (e.g. updating dependencies)         |
+| `refactor` | Code changes that neither fix bugs nor add features    |
+| `docs`     | Changes to documentation (e.g. README updates)         |
+| `style`    | Code formatting changes (whitespace, semicolons, etc.) |
+| `test`     | Adding or updating tests                               |
+| `perf`     | Performance improvements                               |
+| `ci`       | Continuous integration changes                         |
+| `build`    | Changes that affect the build system or dependencies   |
+| `revert`   | Reverts a previous commit                              |
 
-Good
+### ✅ Good Examples
+
+```bash
 feat: improve performance with lazy load implementation for images
 chore: update npm dependency to latest version
-Fix bug preventing users from submitting the subscribe form
-Update incorrect client phone number within footer body per client request
+fix: prevent form submission bug on contact page
+docs: update client contact info in footer section
+```
 
-Bad
+### ❌ Bad Examples
+
+```bash
 fixed bug on landing page
 Changed style
 oops
 I think I fixed it this time?
-empty commit messages
+(empty message)
+```
+
+---
+
+## 📁 Folder Structure (Next.js 13 – App Router)
+
+```
+my-next13-app/
+├── app/                      # App Router directory
+│   ├── (marketing)/          # Public-facing pages
+│   │   ├── page.tsx
+│   │   └── about/
+│   │       └── page.tsx
+│   ├── (dashboard)/          # Protected user dashboard
+│   │   ├── layout.tsx
+│   │   ├── page.tsx
+│   │   └── settings/
+│   │       └── page.tsx
+│   ├── api/                  # Route handlers (replaces /pages/api)
+│   │   └── auth/route.ts
+│   ├── layout.tsx            # Root layout
+│   ├── page.tsx              # Root page
+│   └── globals.css           # Global styles
+│
+├── components/              # Reusable UI components
+│   ├── ui/                  # Base UI elements
+│   ├── layout/              # Header, Footer, Sidebar, etc.
+│   └── common/              # Shared components
+│
+├── lib/                     # Utilities and third-party clients
+│   ├── prisma.ts
+│   └── auth.ts
+│
+├── services/                # API abstraction, data fetching
+│   └── userService.ts
+│
+├── types/                   # Global TypeScript types
+│   └── index.ts
+│
+├── constants/               # App-wide constants
+│   └── roles.ts
+│
+├── middleware.ts            # Middleware logic
+├── tailwind.config.ts       # Tailwind CSS configuration
+├── tsconfig.json            # TypeScript configuration
+├── next.config.js           # Next.js configuration
+└── package.json             # Project manifest
+```
+
+---
+
+## 📌 Notes
+
+* **`app/`**: Built using the new App Router. Directories map to routes. Use `layout.tsx`, `page.tsx`, `error.tsx`, and `loading.tsx` to control rendering behavior.
+* **`components/`**: Split into reusable UI, layout elements, and shared components.
+* **`lib/`**: Utility functions and wrappers like Prisma, authentication, etc.
+* **`services/`**: Encapsulates data fetching logic, useful with SWR or React Query.
+* **`types/`**: Central place for defining and reusing global TypeScript types.
+* **Route groups** like `(marketing)/` or `(dashboard)/` allow separation of concerns without affecting the URL structure.
+
+
+
