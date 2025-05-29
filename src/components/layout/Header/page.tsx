@@ -1,5 +1,7 @@
 import React from 'react';
 
+// This is not the header
+
 type Props = React.DetailedHTMLProps<React.HTMLAttributes<HTMLDivElement>, HTMLDivElement>;
 
 const AppHeader = (props: Props) => {
