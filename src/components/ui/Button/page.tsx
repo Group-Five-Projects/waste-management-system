@@ -1,16 +1,3 @@
-/*
-Corrections
-Add a hover state
-For better readability, destructure the props 
-e.g
-
-const AppButton = (props: Props) => { 
-
-Better readability and understanding
-const AppButton = ({className}:Props) => {   
-
-*/
-
 import React from "react";
 
 type Props = React.DetailedHTMLProps<
@@ -18,13 +5,11 @@ type Props = React.DetailedHTMLProps<
   HTMLButtonElement
 >;
 
-const AppButton = (props: Props) => {
+const AppButton = ({ className = "", ...rest }: Props) => {
   return (
     <button
-      {...props}
-      className={`bg-[#00A884] w-[367px] h-[72px] text-white rounded hover:cursor-pointer p-3 ${
-        props.className || ""
-      }`}
+      {...rest}
+      className={`bg-[#00A884] w-[367px] h-[72px] text-white rounded hover:bg-[#00916F] cursor-pointer p-3 ${className}`}
     />
   );
 };

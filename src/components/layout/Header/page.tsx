@@ -1,18 +1,21 @@
 import React from 'react';
+import { ArrowLeft } from 'lucide-react';
 
-// This is not the header
+type Props = {
+  label: string;
+  rightContent?: React.ReactNode; 
+};
 
-type Props = React.DetailedHTMLProps<React.HTMLAttributes<HTMLDivElement>, HTMLDivElement>;
-
-const AppHeader = (props: Props) => {
+const AppHeaderBar: React.FC<Props> = ({ label, rightContent }) => {
   return (
-    <div
-      {...props}
-      className={`bg-[#00A884] w-full h-[48px] px-4 flex items-center text-white font-semibold rounded fixed top-1 p-3 left-0 z-50 ${props.className || ''}`}
-    >
-      {props.children}
+    <div className="flex justify-between items-center px-4 py-2">
+      <button className="flex items-center text-gray-800 hover:text-black space-x-2">
+        <ArrowLeft size={16} color='white'/>
+        <span className="font-medium text-white">{label}</span>
+      </button>
+      {rightContent && <div>{rightContent}</div>}
     </div>
   );
 };
 
-export default AppHeader;
+export default AppHeaderBar;
