@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
-import Link from 'next/link'; // Assuming you'll link these actions
+import Link from 'next/link';
 
 // Define a type for action items for better structure and type safety
 type ActionItemProps = {
@@ -10,38 +10,41 @@ type ActionItemProps = {
   iconSrc: string;
   altText: string;
   label: string;
+  bgColor: string;
 };
 
-const ActionButton: React.FC<ActionItemProps> = ({ href, iconSrc, altText, label }) => (
-  <Link href={href} className="flex flex-col items-center w text-center w-1/3  hover:bg-teal-100 bg-white  pt-5 pb-2 rounded-lg transition-colors">
-    <div className="relative w-7 h-7 md:w-12 md:h-12 mb-1 bg-teal-100 rounded-full"> {/* Adjusted icon size for responsiveness */}
-      <Image
-        src={iconSrc}
-        alt={altText}
-        fill // Use fill for responsive images within a sized relative container
-        style={{ objectFit: 'contain' }}
-      />
+const ActionButton: React.FC<ActionItemProps> = ({ href, iconSrc, altText, label, bgColor }) => (
+  <Link href={href} className="flex flex-col items-center text-center flex-1 hover:opacity-80 transition-opacity bg-white p-3 rounded-lg">
+    <div className={`relative w-12 h-12 md:w-20 md:h-20 mb-4 ${bgColor} rounded-full flex items-center justify-center`}>
+      <div className="relative w-8 h-8 md:w-10 md:h-10">
+        <Image
+          src={iconSrc}
+          alt={altText}
+          fill
+          style={{ objectFit: 'contain' }}
+        />
+      </div>
     </div>
-    <p className="text-xs md:text-sm text-gray-700 font-medium">{label}</p>
+    <p className="text-sm md:text-base text-gray-800 font-medium leading-tight">{label}</p>
   </Link>
 );
 
 export const HeroSection = () => {
   return (
-    <section className="px-5 my-0"> {/* Full width, no extra margins from section itself */}
+    <section className="px-5 my-0">
       {/* Image Section - replicating the image from PDF Page 4 */}
-      <div className="relative w-full h-48 md:h-64 mt-2"> {/* Adjusted height */}
+      <div className="relative w-full h-48 md:h-64 mt-2">
         <Image
           src="/images/hero.jpg" 
           alt="Cameroon waste problem"
           fill
-          style={{ objectFit: 'cover' }} // Ensures image covers the area
+          style={{ objectFit: 'cover' }}
           priority 
           className='rounded-lg'
         />
-        <div className='bg-black absolute inset '></div>
+        <div className='bg-black absolute inset'></div>
         {/* Overlay to make text more readable if needed, or style text with shadow */}
-        <div className="absolute bg-[rgba(92,227,101,0.2)] inset-0 flex flex-col justify-center items-center text-center ">
+        <div className="absolute bg-[rgba(92,227,101,0.2)] inset-0 flex flex-col justify-center items-center text-center">
           <h1 className="text-xl md:text-2xl font-bold text-white mb-2">
                We are on a mission to empower a clean community
           </h1>
@@ -49,27 +52,32 @@ export const HeroSection = () => {
         </div>
       </div>
 
-      {/* Actions Section */}
-      <div className="px-4 pt-3"> 
-      <h2 className='text-lg font-bold pb-2'>Our offers</h2>
-        <div className="flex justify-around w-full mb-6 space-x-2"> {/* Added space-x-2 for slight separation */}
+      {/* Our Offer Section */}
+      <div className="pt-8 pb-2">
+        <h2 className='text-2xl md:text-3xl font-bold text-gray-900 mb-8'>Our offer</h2>
+        
+        {/* Action Buttons Row */}
+        <div className="flex justify-between items-start w-full mb-8 gap-6">
           <ActionButton
             href="/report/create" 
-            iconSrc="/icons/Bell.svg" // New icon representing GPS reporting
+            iconSrc="/icons/Bell.svg"
             altText="Report Dumps"
-            label="Report a dump" 
+            label="Report a dump"
+            bgColor="bg-teal-200"
           />
           <ActionButton
-            href="/collector" // Corresponding route
-            iconSrc="/icons/famicons_trash-outline.svg" // New icon for verified collectors
+            href="/collector"
+            iconSrc="/icons/famicons_trash-outline.svg"
             altText="Find Collectors"
             label="Find a trash collector"
+            bgColor="bg-yellow-200"
           />
           <ActionButton
-            href="/market" // Corresponding route
+            href="/market"
             iconSrc="/icons/lsicon_marketplace-outline.svg"
             altText="Recyclables Marketplace"
-            label="Sell items for cash" 
+            label="Sell items for cash"
+            bgColor="bg-pink-200"
           />
         </div>
       </div>

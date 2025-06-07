@@ -1,174 +1,346 @@
-'use client';
-
 import React, { useState } from 'react';
-import Image from 'next/image';
+import { Camera, Edit3, CheckCircle, X, WifiOff, ArrowLeft, ChevronRight } from 'lucide-react';
+import router from 'next/router';
+import Link from 'next/link';
 
 interface ReportFormProps {
-  step: number;
-  setStep: (step: 1 | 2 | 3 | 4) => void;
+  step?: number;
+  setStep?: (step: 1 | 2 | 3 | 4) => void;
 }
 
-export const ReportForm = ({ step, setStep }: ReportFormProps) => {
+export default function ReportForm({ step: propStep, setStep: propSetStep }: ReportFormProps = {}) {
+  const [internalStep, setInternalStep] = useState(1);
   const [location, setLocation] = useState('Kitchen corners, Malingo');
-  const [wasteType, setWasteType] = useState<string | null>(null);
+  const [wasteType, setWasteType] = useState<string[]>([]);
   const [severity, setSeverity] = useState<string | null>(null);
   const [description, setDescription] = useState('');
   const [showIdentity, setShowIdentity] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [showNetworkError, setShowNetworkError] = useState(false);
 
-  const wasteTypes = ['Electronics', 'Plastic', 'Organic'];
-  const severityLevels = ['Small', 'Medium', 'Blocking', 'Dangerous'];
+  const step = propStep || internalStep;
+  const setStep = propSetStep || setInternalStep;
+
+  const wasteTypes = [
+    { name: 'Electronics', icon: '🔌', color: 'bg-blue-50', selected: 'bg-blue-100 border-blue-500' },
+    { name: 'Plastic', icon: '🧴', color: 'bg-green-50', selected: 'bg-green-100 border-green-500' },
+    { name: 'Organic', icon: '🍎', color: 'bg-orange-50', selected: 'bg-orange-100 border-orange-500' }
+  ];
+
+  const severityLevels = [
+    { name: 'Small', color: 'bg-green-500', emoji: '😊' },
+    { name: 'Medium', color: 'bg-yellow-500', emoji: '🤨' },
+    { name: 'Blocking', color: 'bg-red-500', emoji: '😠' },
+    { name: 'Dangerous', color: 'bg-gray-800', emoji: '💀' }
+  ];
+
+  const toggleWasteType = (type: string) => {
+    setWasteType(prev =>
+      prev.includes(type)
+        ? prev.filter(t => t !== type)
+        : [...prev, type]
+    );
+  };
+
+  const handleSubmit = () => {
+    const hasNetwork = Math.random() > 0.3;
+    if (hasNetwork) {
+      setShowSuccess(true);
+    } else {
+      setShowNetworkError(true);
+    }
+  };
+
+  const resetForm = () => {
+    setStep(1);
+    setWasteType([]);
+    setSeverity(null);
+    setDescription('');
+    setShowIdentity(false);
+    setShowSuccess(false);
+    setShowNetworkError(false);
+  };
+
+  const Header = () => (
+    <div className="flex items-center justify-between mb-8 px-4 pt-5">
+      <Link href='/report'
+        onClick={() => step > 1 ? setStep((step - 1) as 1 | 2 | 3 | 4) : undefined}
+        className="flex items-center space-x-2 text-gray-700"
+      >
+        <ArrowLeft className="w-5 h-5" onClick={() => router.back()} />
+        <span className="font-semibold text-lg">Create report</span>
+      </Link>
+      <div className="flex items-center space-x-4">
+      
+        <span className="text-teal-500 text-sm font-semibold">View reports</span>
+      </div>
+    </div>
+  );
+
+  const StepIndicator = () => (
+    <div className="flex items-center justify-center mt-2 space-x-2">
+      {[1, 2, 3, 4].map((i) => (
+        <div
+          key={i}
+          className={`w-2 h-2 rounded-full transition-colors ${
+            i === step ? 'bg-teal-500' : 'bg-gray-300'
+          }`}
+        />
+      ))}
+    </div>
+  );
+
+  const NextButton = () => (
+    step < 4 && (
+      <div className="flex justify-end mt-3">
+        <button
+          onClick={() => setStep((step + 1) as 1 | 2 | 3 | 4)}
+          className="w-12 h-12 bg-teal-500 rounded-full flex items-center justify-center shadow-lg hover:bg-teal-600 transition-colors"
+        >
+          <ChevronRight className="w-6 h-6 text-white" />
+        </button>
+      </div>
+    )
+  );
 
   const renderStep = () => {
     switch (step) {
       case 1:
         return (
-          <div>
-            <div className="mb-6">
-              <h3 className="text-sm font-medium text-gray-700 mb-1">Location</h3>
-              <p className="text-sm text-gray-500 mb-2">
-                Our system automatically detects your location, you can manually edit if it's not correct
-              </p>
-              <input
-                type="text"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                className="w-full p-3 border rounded-lg"
-              />
-            </div>
-            
+          <div className="px-4 space-y-8">
             <div>
-              <h3 className="text-sm font-medium text-gray-700 mb-1">Photo of dump site</h3>
-              <p className="text-sm text-gray-500 mb-3">
+              <h3 className="text-base font-medium text-gray-900 mb-2">Photo of dump site</h3>
+              <p className="text-sm text-gray-600 mb-6">
                 Use camera to take a clear picture of the dump site or upload from your gallery
               </p>
-              <div className="border-2 border-dashed border-gray-300 rounded-lg h-40 flex items-center justify-center">
-                <button className="flex flex-col items-center">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-                  </svg>
-                  <span className="text-sm text-gray-500 mt-1">Take or upload photo</span>
-                </button>
+              <div className="border-2 border-dashed border-gray-300 rounded-xl h-48 flex items-center justify-center bg-gray-50">
+                <div className="text-center">
+                  <Camera className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                  <button className="bg-teal-500 text-white px-6 py-3 rounded-lg text-sm font-medium hover:bg-teal-600 transition-colors">
+                    Take or upload the photo
+                  </button>
+                </div>
               </div>
             </div>
-            
-            <button
-              onClick={() => setStep(2)}
-              className="w-full mt-6 py-3 bg-teal-600 text-white rounded-lg font-medium"
-            >
-              Continue
-            </button>
+
+            <div>
+              <h3 className="text-base font-medium text-gray-900 mb-2">Location</h3>
+              <p className="text-sm text-gray-600 mb-4">
+                Our system automatically detects your location, you can manually edit if it's not correct
+              </p>
+              <div className="relative">
+                <input
+                  type="text"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  className="w-full p-4 pr-12 border border-gray-300 rounded-xl text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                />
+                <Edit3 className="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+              </div>
+            </div>
           </div>
         );
-      
+
       case 2:
         return (
-          <div>
-            <div className="mb-6">
-              <h3 className="text-sm font-medium text-gray-700 mb-1">Waste type</h3>
-              <p className="text-sm text-gray-500 mb-3">Select the type of waste in the dump</p>
-              <div className="grid grid-cols-2 gap-3">
-                {wasteTypes.map((type) => (
-                  <button
-                    key={type}
-                    className={`p-3 border rounded-lg text-center ${
-                      wasteType === type ? 'border-teal-600 bg-teal-50' : 'border-gray-300'
-                    }`}
-                    onClick={() => setWasteType(type)}
-                  >
-                    {type}
-                  </button>
-                ))}
-              </div>
-            </div>
-            
-            <button
-              onClick={() => setStep(3)}
-              className="w-full mt-6 py-3 bg-teal-600 text-white rounded-lg font-medium"
-            >
-              Continue
-            </button>
-          </div>
-        );
-      
-      case 3:
-        return (
-          <div>
-            <div className="mb-6">
-              <h3 className="text-sm font-medium text-gray-700 mb-1">Severity</h3>
-              <p className="text-sm text-gray-500 mb-3">Select how severe the dump is, level of danger</p>
-              <div className="grid grid-cols-2 gap-3">
-                {severityLevels.map((level) => (
-                  <button
-                    key={level}
-                    className={`p-3 border rounded-lg text-center ${
-                      severity === level ? 'border-teal-600 bg-teal-50' : 'border-gray-300'
-                    }`}
-                    onClick={() => setSeverity(level)}
-                  >
-                    {level}
-                  </button>
-                ))}
-              </div>
-            </div>
-            
-            <button
-              onClick={() => setStep(4)}
-              className="w-full mt-6 py-3 bg-teal-600 text-white rounded-lg font-medium"
-            >
-              Continue
-            </button>
-          </div>
-        );
-      
-      case 4:
-        return (
-          <div>
-            <div className="mb-6">
-              <h3 className="text-sm font-medium text-gray-700 mb-1">Description (optional)</h3>
-              <p className="text-sm text-gray-500 mb-2">
+          <div className="px-4 space-y-6">
+            <div>
+              <h3 className="text-base font-medium text-gray-900 mb-2">Description (optional)</h3>
+              <p className="text-sm text-gray-600 mb-4">
                 You might want to add other things you know about this dump, like its duration and effects in the area
               </p>
               <textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full p-3 border rounded-lg h-32"
+                className="w-full p-4 border border-gray-300 rounded-xl h-32 text-sm resize-none bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                 placeholder="This dump has been here for three years now we suffer and no collector has passed by worst is that its beside a primary school where kids can get contaminated"
               />
             </div>
-            
-            <div className="flex items-center justify-between mb-6">
-              <span className="text-sm font-medium text-gray-700">Show identity in report</span>
-              <button
-                onClick={() => setShowIdentity(!showIdentity)}
-                className={`relative inline-flex h-6 w-11 items-center rounded-full ${
-                  showIdentity ? 'bg-teal-600' : 'bg-gray-200'
-                }`}
-              >
-                <span
-                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition ${
-                    showIdentity ? 'translate-x-6' : 'translate-x-1'
-                  }`}
-                />
-              </button>
+
+            <div>
+              <h3 className="text-base font-medium text-gray-900 mb-2">Waste type</h3>
+              <p className="text-sm text-gray-600 mb-6">Select the type of waste in the dump</p>
+              <div className="space-y-4">
+                {wasteTypes.map((type) => (
+                  <button
+                    key={type.name}
+                    className={`w-full p-4 border-2 rounded-xl text-left flex items-center justify-between transition-all ${
+                      wasteType.includes(type.name)
+                        ? 'border-teal-500 bg-teal-50'
+                        : 'border-gray-200 bg-white hover:border-gray-300'
+                    }`}
+                    onClick={() => toggleWasteType(type.name)}
+                  >
+                    <div className="flex items-center space-x-4">
+                      <div className={`w-10 h-10 rounded-full ${type.color} flex items-center justify-center`}>
+                        <span className="text-lg">{type.icon}</span>
+                      </div>
+                      <span className="text-base font-medium text-gray-900">{type.name}</span>
+                    </div>
+                    {wasteType.includes(type.name) && (
+                      <div className="w-6 h-6 bg-teal-500 rounded-full flex items-center justify-center">
+                        <CheckCircle className="w-4 h-4 text-white fill-current" />
+                      </div>
+                    )}
+                  </button>
+                ))}
+              </div>
             </div>
-            <p className="text-xs text-gray-500 mb-6">
-              Toggle on and your name would appear in the report
-            </p>
-            
+          </div>
+        );
+
+      case 3:
+        return (
+          <div className="px-4 space-y-8">
+            <div>
+              <h3 className="text-xl font-medium text-gray-900 mb-4">Severity</h3>
+              <p className="text-sm text-gray-600 mb-8">Select how severe the dump is, level of danger</p>
+
+              <div className="mb-8">
+                <div className="flex items-center justify-between mb-2">
+                  {severityLevels.map((level) => (
+                    <span key={level.name} className="text-xs text-gray-600 font-medium">{level.emoji}</span>
+                  ))}
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="3"
+                  step="1"
+                  value={severity ? severityLevels.findIndex(l => l.name === severity) : -1}
+                  onChange={(e) => setSeverity(severityLevels[(e.target.value as any)].name)}
+                  className="w-full h-6 bg-gradient-to-r from-green-500 via-yellow-500 via-red-500 to-gray-800 rounded-full appearance-none cursor-pointer"
+                  style={{
+                    background: `linear-gradient(to right, #10b981, #f59e0b, #ef4444, #1f2937)`,
+                  }}
+                />
+                <div className="flex items-center justify-between mt-2">
+                  {severityLevels.map((level) => (
+                    <span key={level.name} className="text-xs text-gray-600 font-medium">{level.name}</span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 4:
+        return (
+          <div className="px-4 space-y-8">
+            <div>
+              <h3 className="text-base font-medium text-gray-900 mb-2">Description (optional)</h3>
+              <p className="text-sm text-gray-600 mb-4">
+                You might want to add other things you know about this dump, like its duration and effects in the area
+              </p>
+              <textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className="w-full p-4 border border-gray-300 rounded-xl h-32 text-sm resize-none bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                placeholder="This dump has been here for three years now we suffer and no collector has passed by worst is that its beside a primary school where kids can get contaminated"
+              />
+            </div>
+
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-base font-medium text-gray-900">Show identity in report</span>
+                <button
+                  onClick={() => setShowIdentity(!showIdentity)}
+                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 ${
+                    showIdentity ? 'bg-teal-500' : 'bg-gray-200'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                      showIdentity ? 'translate-x-6' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
+              </div>
+              <p className="text-sm text-gray-600">
+                Toggle on and your name would appear in the report
+              </p>
+            </div>
+
             <button
-              onClick={() => alert('Report submitted!')}
-              className="w-full mt-6 py-3 bg-teal-600 text-white rounded-lg font-medium"
+              onClick={handleSubmit}
+              className="w-full mt-8 py-4 bg-teal-500 text-white rounded-xl font-medium text-base hover:bg-teal-600 transition-colors shadow-lg"
             >
               Submit Report
             </button>
           </div>
         );
-      
+
       default:
         return null;
     }
   };
 
-  return renderStep();
-};
+  if (showSuccess) {
+    return (
+      <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
+        <div className="bg-white rounded-xl shadow-lg p-8 max-w-sm w-full">
+          <div className="flex flex-col items-center justify-center py-4 space-y-4">
+            <div className="relative">
+              <div className="w-24 h-24 bg-teal-500 rounded-full flex items-center justify-center">
+                <CheckCircle className="w-12 h-12 text-white fill-current" />
+              </div>
+            </div>
+
+            <div className="text-center space-y-2">
+              <h3 className="text-lg font-semibold text-gray-900">Amazing! Report submitted</h3>
+              <p className="text-sm text-gray-600">Collectors will be notified.</p>
+              <p className="text-sm text-gray-600">Thank you for your contribution.</p>
+            </div>
+
+            <button
+              onClick={resetForm}
+              className="w-full py-3 bg-teal-500 text-white rounded-xl font-medium text-base hover:bg-teal-600 transition-colors shadow-md"
+            >
+              Done
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (showNetworkError) {
+    return (
+      <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
+        <div className="bg-white rounded-xl shadow-lg p-8 max-w-sm w-full">
+          <div className="flex flex-col items-center justify-center py-8 space-y-6">
+            <div className="flex justify-center items-center w-16 h-16 rounded-full bg-red-100">
+              <WifiOff className="w-8 h-8 text-red-500" />
+            </div>
+
+            <div className="text-center space-y-2">
+              <h3 className="text-lg font-semibold text-gray-900">Network Error</h3>
+              <p className="text-sm text-gray-600">Please check your internet connection and try again.</p>
+            </div>
+
+            <button
+              onClick={() => setShowNetworkError(false)}
+              className="w-full py-3 bg-teal-500 text-white rounded-xl font-medium text-base hover:bg-teal-600 transition-colors shadow-md"
+            >
+              Try Again
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-sm mx-auto bg-white min-h-screen pb-20">
+
+      <Header />
+
+      <div className="pb-24">
+        {renderStep()}
+      </div>
+
+      <NextButton />
+      <StepIndicator  />
+    </div>
+  );
+}

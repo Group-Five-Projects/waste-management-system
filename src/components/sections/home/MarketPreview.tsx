@@ -68,7 +68,7 @@ export const MarketPreview = () => {
             <div className="p-4">
               <div className="flex justify-between items-start mb-2">
                 <h3 className="font-semibold text-gray-900 text-base">{product.name}</h3>
-                <span className="bg-teal-100 text-teal-700 text-xs px-2 py-1 rounded-full font-medium">
+                <span className=" text-teal-500 text-xs px-2 py-1 rounded-full font-medium">
                   Available
                 </span>
               </div>

@@ -1,47 +1,36 @@
 'use client';
 
+import React from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname } from 'next/navigation'
 
-interface ReportTabsProps {
-  activeTab: 'all' | 'accepted' | 'rejected';
-}
-
-export const ReportTabs = ({ activeTab }: ReportTabsProps) => {
+export const ReportTabs = () => {
   const pathname = usePathname();
+
+  const tabs = [
+    { name: 'My Reports', href: '/report/my-reports' },
+    { name: 'Rejected reports', href: '/report/my-reports/rejected' },
+    { name: 'Accepted reports', href: '/report/my-reports/accepted' },
+  ];
   
   return (
-    <div className="flex border-b">
-      <Link
-        href="/report/my-reports"
-        className={`flex-1 py-3 text-center text-sm font-medium ${
-          pathname === '/report/my-reports' 
-            ? 'text-teal-600 border-b-2 border-teal-600' 
-            : 'text-gray-500'
-        }`}
-      >
-        My Reports
-      </Link>
-      <Link
-        href="/report/my-reports/accepted"
-        className={`flex-1 py-3 text-center text-sm font-medium ${
-          pathname === '/report/my-reports/accepted' 
-            ? 'text-teal-600 border-b-2 border-teal-600' 
-            : 'text-gray-500'
-        }`}
-      >
-        Accepted
-      </Link>
-      <Link
-        href="/report/my-reports/rejected"
-        className={`flex-1 py-3 text-center text-sm font-medium ${
-          pathname === '/report/my-reports/rejected' 
-            ? 'text-teal-600 border-b-2 border-teal-600' 
-            : 'text-gray-500'
-        }`}
-      >
-        Rejected
-      </Link>
+    <div className="flex space-x-6  bg-white px-4">
+      {tabs.map((tab) => {
+        const isActive = pathname === tab.href;
+        return (
+          <Link
+            key={tab.name}
+            href={tab.href}
+            className={`py-3 text-sm font-medium whitespace-nowrap ${
+              isActive
+                ? 'text-gray-800 border-b-2 border-[#00A981]'
+                : 'text-gray-400'
+            }`}
+          >
+            {tab.name}
+          </Link>
+        );
+      })}
     </div>
   );
 };

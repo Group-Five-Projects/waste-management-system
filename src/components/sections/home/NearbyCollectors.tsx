@@ -92,7 +92,7 @@ export const NearbyCollectors = () => {
             
             <div className="flex-1">
               {/* Header with name, location and rating */}
-              <div className="flex justify-between items-start mb-3">
+              <div className="flex justify-between items-start mb-3 border-b-1 border-gray-300">
       
                   <div className="grid grid-cols-2 gap-1">
                   <h3 className="font-semibold text-gray-900 text-base">{collector.name}</h3>
