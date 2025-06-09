@@ -1,18 +1,38 @@
 'use client'
 
-
 import React, { useState, useEffect } from 'react';
 // Removed Firebase imports as backend logic is temporarily removed
+
+// Type definitions
+interface NavigationData {
+  name?: string;
+  email?: string;
+  password?: string;
+  accountType?: string;
+  [key: string]: any;
+}
+
+interface NavigateFunction {
+  (screen: string, data?: NavigationData): void;
+}
+
+interface RegistrationData {
+  name?: string;
+  email?: string;
+  password?: string;
+  accountType?: string;
+  [key: string]: any;
+}
 
 // Main App component
 function AuthenticationApp() {
   // State to manage the current screen
-  const [currentScreen, setCurrentScreen] = useState('login');
+  const [currentScreen, setCurrentScreen] = useState<string>('login');
   // State to store user registration data temporarily
-  const [registrationData, setRegistrationData] = useState({});
+  const [registrationData, setRegistrationData] = useState<RegistrationData>({});
 
   // Function to navigate between screens
-  const navigateTo = (screen, data = {}) => {
+  const navigateTo: NavigateFunction = (screen: string, data: NavigationData = {}) => {
     setRegistrationData(prevData => ({ ...prevData, ...data }));
     setCurrentScreen(screen);
   };
@@ -42,9 +62,13 @@ function AuthenticationApp() {
 }
 
 // Login Screen Component
-function Login({ navigateTo }) {
+interface LoginProps {
+  navigateTo: NavigateFunction;
+}
+
+function Login({ navigateTo }: LoginProps) {
   return (
-    <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md rounded-2xl my-auto">
+    <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md my-auto">
       <h2 className="text-3xl font-bold mb-6 text-center text-gray-800">Sign In</h2>
       <div className="mb-4">
         <label htmlFor="email" className="block text-gray-700 text-sm font-semibold mb-2">Email</label>
@@ -68,7 +92,7 @@ function Login({ navigateTo }) {
         onClick={() => { /* Simulate login, not implemented for this flow */ }}
         className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-4 rounded-xl focus:outline-none focus:shadow-outline transition duration-200"
       >
-        Sign Up
+        Sign In
       </button>
       <p className="text-center text-gray-600 text-sm mt-4">
         I'm a new user.{" "}
@@ -84,11 +108,15 @@ function Login({ navigateTo }) {
 }
 
 // Register Screen Component
-function Register({ navigateTo }) {
-  const [accountType, setAccountType] = useState('Resident');
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+interface RegisterProps {
+  navigateTo: NavigateFunction;
+}
+
+function Register({ navigateTo }: RegisterProps) {
+  const [accountType, setAccountType] = useState<string>('Resident');
+  const [name, setName] = useState<string>('');
+  const [email, setEmail] = useState<string>('');
+  const [password, setPassword] = useState<string>('');
 
   const handleRegister = () => {
     // Basic validation
@@ -114,7 +142,7 @@ function Register({ navigateTo }) {
 
   return (
     // Added my-auto to center vertically if content is short, and ensure scrolling if long
-    <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md rounded-2xl my-auto">
+    <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md my-auto">
       <h2 className="text-3xl font-bold mb-6 text-center text-gray-800">Register</h2>
       <div className="mb-4">
         <label htmlFor="name" className="block text-gray-700 text-sm font-semibold mb-2">Name</label>
@@ -186,15 +214,20 @@ function Register({ navigateTo }) {
 }
 
 // Trash Collector Details Screen Component
-function TrashCollectorDetails({ navigateTo, registrationData }) {
-  const [location, setLocation] = useState('Kitchen corners, Malingo');
-  const [priceRateHighest, setPriceRateHighest] = useState('');
-  const [priceRateLowest, setPriceRateLowest] = useState('');
-  const [workingHoursStart, setWorkingHoursStart] = useState('');
-  const [workingHoursEnd, setWorkingHoursEnd] = useState('');
-  const [wasteType, setWasteType] = useState('Electronics');
+interface TrashCollectorDetailsProps {
+  navigateTo: NavigateFunction;
+  registrationData: RegistrationData;
+}
 
-  const handleWasteTypeChange = (type) => {
+function TrashCollectorDetails({ navigateTo, registrationData }: TrashCollectorDetailsProps) {
+  const [location, setLocation] = useState<string>('Kitchen corners, Malingo');
+  const [priceRateHighest, setPriceRateHighest] = useState<string>('');
+  const [priceRateLowest, setPriceRateLowest] = useState<string>('');
+  const [workingHoursStart, setWorkingHoursStart] = useState<string>('');
+  const [workingHoursEnd, setWorkingHoursEnd] = useState<string>('');
+  const [wasteType, setWasteType] = useState<string>('Electronics');
+
+  const handleWasteTypeChange = (type: string) => {
     setWasteType(type);
   };
 
@@ -225,7 +258,7 @@ function TrashCollectorDetails({ navigateTo, registrationData }) {
 
   return (
     // Ensured container explicitly allows for scrolling if content is long
-    <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md rounded-2xl my-auto flex flex-col overflow-y-auto max-h-[90vh]">
+    <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md my-auto flex flex-col overflow-y-auto max-h-[90vh]">
       <div className="flex items-center mb-6">
         <button onClick={() => navigateTo('register')} className="text-gray-600 hover:text-gray-800 mr-4">
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -281,7 +314,7 @@ function TrashCollectorDetails({ navigateTo, registrationData }) {
 
       <div className="mb-4">
         <label className="block text-gray-700 text-sm font-semibold mb-2">Working hours</label>
-        <p className="text-gray-600 text-xs mb-2">Input your highest and lowest price for collecting trash</p>
+        <p className="text-gray-600 text-xs mb-2">Input your working hours for collecting trash</p>
         <div className="flex space-x-2 items-center">
           <input
             type="time"
@@ -290,7 +323,7 @@ function TrashCollectorDetails({ navigateTo, registrationData }) {
             value={workingHoursStart}
             onChange={(e) => setWorkingHoursStart(e.target.value)}
           />
-          <span className="text-gray-700 font-semibold">AM</span>
+          <span className="text-gray-700 font-semibold">to</span>
           <input
             type="time"
             className="shadow appearance-none border border-gray-300 rounded-xl w-1/2 py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -298,7 +331,6 @@ function TrashCollectorDetails({ navigateTo, registrationData }) {
             value={workingHoursEnd}
             onChange={(e) => setWorkingHoursEnd(e.target.value)}
           />
-          <span className="text-gray-700 font-semibold">PM</span>
         </div>
       </div>
 
@@ -342,9 +374,13 @@ function TrashCollectorDetails({ navigateTo, registrationData }) {
 }
 
 // Success Screen Component
-function Success({ navigateTo }) {
+interface SuccessProps {
+  navigateTo: NavigateFunction;
+}
+
+function Success({ navigateTo }: SuccessProps) {
   return (
-    <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md text-center rounded-2xl my-auto">
+    <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md text-center my-auto">
       <div className="mb-6 flex justify-center">
         <img
           src="/assets/images/undraw_completing_gsf8 1.png" // Updated path for public asset

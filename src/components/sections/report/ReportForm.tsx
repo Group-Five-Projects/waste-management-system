@@ -209,7 +209,7 @@ export default function ReportForm({ step: propStep, setStep: propSetStep }: Rep
                   step="1"
                   value={severity ? severityLevels.findIndex(l => l.name === severity) : -1}
                   onChange={(e) => setSeverity(severityLevels[(e.target.value as any)].name)}
-                  className="w-full h-6 bg-gradient-to-r from-green-500 via-yellow-500 via-red-500 to-gray-800 rounded-full appearance-none cursor-pointer"
+                  className="w-full h-6 bg-gradient-to-r from-green-500 via-yellow-500 red-500 to-gray-800 rounded-full appearance-none cursor-pointer"
                   style={{
                     background: `linear-gradient(to right, #10b981, #f59e0b, #ef4444, #1f2937)`,
                   }}
