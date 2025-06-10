@@ -13,9 +13,8 @@ export const ProductGrid = () => {
   useEffect(() => {
     const loadProducts = async () => {
       try {
-        // In real app, we'd use a different endpoint for all products
         const data = await fetchFeaturedProducts();
-        setProducts([...data, ...data]); // Duplicating for demo
+        setProducts(data);
       } catch (error) {
         console.error('Failed to fetch products:', error);
       } finally {
@@ -26,47 +25,93 @@ export const ProductGrid = () => {
     loadProducts();
   }, []);
 
+  const formatPrice = (price: any) => {
+    // Handle cases where price might be undefined, null, or a string
+    if (price === undefined || price === null) return '0.00';
+    
+    // Convert to number if it's a string
+    const numericPrice = typeof price === 'string' ? parseFloat(price) : price;
+    
+    // Check if we got a valid number
+    if (isNaN(numericPrice)) return '0.00';
+    
+    return numericPrice.toFixed(2);
+  };
+
   if (loading) {
     return (
-      <div className="px-4 py-6 grid grid-cols-2 gap-3">
-        {[...Array(6)].map((_, i) => (
-          <div key={i} className="bg-white p-3 rounded-xl shadow-sm h-40 animate-pulse">
-            <div className="bg-gray-200 h-24 rounded-lg mb-2"></div>
-            <div className="h-4 bg-gray-200 rounded w-3/4 mb-1"></div>
-            <div className="h-3 bg-gray-200 rounded w-1/2 mb-1"></div>
-            <div className="h-3 bg-gray-200 rounded w-1/3"></div>
-          </div>
-        ))}
-      </div>
+      <section className="px-4 py-6">
+        <div className="mb-6">
+          <h2 className="text-xl font-semibold text-gray-900 mb-4">Buy items people no longer need</h2>
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          {[...Array(4)].map((_, i) => (
+            <div key={`skeleton-${i}`} className="bg-white rounded-2xl shadow-sm overflow-hidden animate-pulse">
+              <div className="h-48 bg-gray-200 rounded-t-2xl"></div>
+              <div className="p-4">
+                <div className="h-5 bg-gray-200 rounded w-3/4 mb-2"></div>
+                <div className="h-4 bg-gray-200 rounded w-1/2 mb-2"></div>
+                <div className="h-4 bg-gray-200 rounded w-1/3 mb-3"></div>
+                <div className="h-10 bg-gray-200 rounded-lg"></div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
     );
   }
 
   return (
-    <div className="px-4 py-6 grid grid-cols-2 gap-3">
-      {products.map((product) => (
-        <div key={product.id} className="bg-white p-3 rounded-xl shadow-sm">
-          <div className="bg-gray-100 h-32 rounded-lg mb-2 flex items-center justify-center">
-            <Image 
-              src={product.imageUrl} 
-              alt={product.name}
-              width={80}
-              height={80}
-              className="object-contain"
-            />
-          </div>
-          <h3 className="font-medium text-gray-800 truncate">{product.name}</h3>
-          <p className="text-xs text-gray-500 mb-1">{product.category}</p>
-          <p className={`text-sm font-medium ${product.isFree ? 'text-green-600' : 'text-gray-800'}`}>
-            {product.price}
-          </p>
-          <Link 
-            href={`/market/${product.id}`}
-            className="block mt-2 py-1 bg-teal-600 text-white text-xs text-center rounded-lg"
-          >
-            Buy now
-          </Link>
-        </div>
-      ))}
-    </div>
+    <section className="px-4 py-6 bg-gray-50">
+      <div className="mb-6">
+        <h2 className="text-xl font-semibold text-gray-900 mb-4">Buy items people no longer need</h2>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        {products.map((product) => {
+          if (!product.id) {
+            console.warn('Product missing ID:', product);
+            return null;
+          }
+
+          return (
+            <div key={`product-${product.id}`} className="bg-white rounded-2xl shadow-sm overflow-hidden">
+              <div className="h-48 relative overflow-hidden rounded-t-2xl">
+                <Image
+                  src={product.imageUrl || '/placeholder-product.png'}
+                  alt={product.name}
+                  fill
+                  className="object-cover"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = '/placeholder-product.png';
+                  }}
+                />
+              </div>
+              
+              <div className="p-4">
+                <div className="flex justify-between items-start mb-2">
+                  <h3 className="font-semibold text-gray-900 text-base">{product.name}</h3>
+                  <span className="text-teal-500 text-xs px-2 py-1 rounded-full font-medium">
+                    Available
+                  </span>
+                </div>
+                
+                <p className="text-sm text-gray-600 mb-1">{product.category}</p>
+                <p className="text-sm font-semibold text-gray-900 mb-4">
+                  {product.isFree ? 'FREE' : `$${formatPrice(product.price)}`}
+                </p>
+                
+                <Link
+                  href={`/market/${product.id}`}
+                  className="block w-full py-3 bg-[#00A884] hover:bg-teal-700 text-white text-sm font-medium text-center rounded-xl transition-colors"
+                >
+                  {product.isFree ? 'Get now' : 'Buy now'}
+                </Link>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 };

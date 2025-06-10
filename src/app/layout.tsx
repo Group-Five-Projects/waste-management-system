@@ -1,20 +1,19 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google"; // Corrected import for Geist Sans
-import { Poppins } from "next/font/google"; // Import Poppins
+import { Geist } from "next/font/google";
+import { Poppins } from "next/font/google";
 import "./globals.css";
 import BottomNav from "@/components/layout/BottomNav/page";
 
-const geistSans = Geist({ // Corrected variable name from Geist_Mono to Geist
+const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
 });
 
-// Define Poppins font
 const poppins = Poppins({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-poppins", // Define a CSS variable for Poppins
-  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"], // Load all weights for flexibility
+  variable: "--font-poppins",
+  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
 });
 
 export const metadata: Metadata = {
@@ -49,10 +48,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${poppins.variable} ${geistSans.variable}`}> {/* Apply Poppins as the primary font variable */}
-      <body
-        className={`${poppins.className} antialiased`} // Apply Poppins directly to the body
-      >
+    <html lang="en" className={`${poppins.variable} ${geistSans.variable}`}>
+      <body className={`${poppins.className} antialiased`}>
         {children}
         <BottomNav />
       </body>
