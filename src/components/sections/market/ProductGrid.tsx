@@ -98,7 +98,7 @@ export const ProductGrid = () => {
                 
                 <p className="text-sm text-gray-600 mb-1">{product.category}</p>
                 <p className="text-sm font-semibold text-gray-900 mb-4">
-                  {product.isFree ? 'FREE' : `$${formatPrice(product.price)}`}
+                  {product.isFree ? 'FREE' : `${formatPrice(product.price)} xaf`}
                 </p>
                 
                 <Link

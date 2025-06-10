@@ -58,7 +58,7 @@ const BottomNav: React.FC<BottomNavProps> = ({ className = '' }) => {
   };
 
   return (
-    <nav className={`fixed bottom-5 left-0 right-0 bg-white rounded-4xl shadow-2xl ${className}`}>
+    <nav className={`fixed bottom-5 left-2 right-2 bg-white rounded-full shadow-2xl ${className}`}>
       <div className="flex justify-around items-center h-16 max-w-md mx-auto px-4">
         {navItems.map((item) => {
           const active = isActive(item.href);
@@ -67,13 +67,13 @@ const BottomNav: React.FC<BottomNavProps> = ({ className = '' }) => {
             <Link
               key={item.id}
               href={item.href}
-              className={`flex flex-col items-center justify-center space-y-1 py-2 px-3 rounded-lg transition-colors duration-200 min-w-0 ${
+              className={`flex flex-col items-center justify-center space-y-1 py-2 px-5 rounded-lg  transition-colors duration-200 min-w-0 ${
                 active 
                   ? 'text-teal-600' 
                   : 'text-gray-500 hover:text-gray-700'
               }`}
             >
-              <div className="relative">
+              <div className="relative ">
                 <div className={`p-2 rounded-full ${
                   active 
                     ? 'bg-teal-500 shadow-md shadow-gray-400' 
