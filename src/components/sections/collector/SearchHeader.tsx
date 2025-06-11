@@ -17,13 +17,13 @@ export const SearchHeader = () => {
       
       {/* Search Input */}
       <div className="relative mb-4">
-      <div className="absolute left-3  top-1/2 transform -translate-y-1/2">
+      <div className="absolute left-2   top-1/2 transform -translate-y-1/2">
         <SearchIcon className='w-5 h-5 text-gray-400'/>
         </div>
         <input
           type="text"
           placeholder="Search for a collector name, location"
-          className="w-full ml-4 py-3 px-4 pr-12 bg-gray-50 rounded-lg text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white border border-gray-100"
+          className="w-full py-3 px-10 pr-12 bg-gray-50 rounded-lg text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white border border-gray-100"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />

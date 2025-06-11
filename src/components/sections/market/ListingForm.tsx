@@ -1,8 +1,10 @@
+// components/sections/market/ListingForm.tsx
 'use client';
 
 import { useState } from 'react';
 import { ArrowLeft, Camera, Check } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { createListing } from '@/lib/services/marketplace';
 
 interface ListingFormData {
   name: string;
@@ -11,28 +13,66 @@ interface ListingFormData {
   isFree: boolean;
   description: string;
   image: File | null;
+  location: string;
 }
 
 export function ListingForm() {
   const router = useRouter();
   const [currentStep, setCurrentStep] = useState(1);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState<ListingFormData>({
     name: '',
     category: '',
     price: '',
     isFree: false,
     description: '',
-    image: null
+    image: null,
+    location: 'Malingo' // Default location
   });
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const categories = [
     { id: 'electronics', label: 'Electronics', icon: '📱' },
     { id: 'plastic', label: 'Plastic', icon: '🧴' },
     { id: 'organic', label: 'Organic', icon: '🌱' },
-    { id: 'clothing', label: 'Clothing', icon: '👕' }
+    { id: 'clothing', label: 'Clothing', icon: '👕' },
+    { id: 'equipment', label: 'Equipment', icon: '⚙️' }
   ];
+
+  const locations = [
+    'Malingo',
+    'Checkpoint',
+    'Muea',
+    'Limbe',
+    'Tiko'
+  ];
+
+  const validateStep = (step: number): boolean => {
+    const newErrors: Record<string, string> = {};
+    
+    if (step === 1) {
+      if (!formData.name.trim()) {
+        newErrors.name = 'Product name is required';
+      }
+      
+      if (!formData.category) {
+        newErrors.category = 'Please select a category';
+      }
+      
+      if (!formData.isFree && (!formData.price || parseFloat(formData.price) <= 0)) {
+        newErrors.price = 'Please enter a valid price';
+      }
+    }
+    
+    if (step === 2 && !formData.image) {
+      newErrors.image = 'Please upload a product image';
+    }
+    
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -41,22 +81,54 @@ export function ListingForm() {
       const reader = new FileReader();
       reader.onload = () => setImagePreview(reader.result as string);
       reader.readAsDataURL(file);
+      setErrors(prev => ({ ...prev, image: '' }));
     }
   };
 
-  const handleSubmit = () => {
-    // Simulate upload process
-    setShowSuccess(true);
-    setTimeout(() => {
-      router.push('/market/my-sales');
-    }, 2000);
+  const handleSubmit = async () => {
+    if (!validateStep(3)) return;
+    
+    setIsSubmitting(true);
+    
+    try {
+      // Create FormData object for submission
+      const submitData = new FormData();
+      submitData.append('name', formData.name);
+      submitData.append('category', formData.category);
+      submitData.append('price', formData.isFree ? '0' : formData.price);
+      submitData.append('isFree', String(formData.isFree));
+      submitData.append('description', formData.description);
+      submitData.append('location', formData.location);
+      
+      if (formData.image) {
+        submitData.append('image', formData.image);
+      }
+      
+      const result = await createListing(submitData);
+      
+      if (result.success) {
+        setShowSuccess(true);
+        setTimeout(() => {
+          router.push('/market/my-sales');
+        }, 2000);
+      } else {
+        // Handle error
+        console.error('Failed to create listing');
+      }
+    } catch (error) {
+      console.error('Error submitting form:', error);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleNext = () => {
-    if (currentStep < 3) {
-      setCurrentStep(currentStep + 1);
-    } else {
-      handleSubmit();
+    if (validateStep(currentStep)) {
+      if (currentStep < 3) {
+        setCurrentStep(currentStep + 1);
+      } else {
+        handleSubmit();
+      }
     }
   };
 
@@ -91,10 +163,10 @@ export function ListingForm() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="mb-30 bg-white ">
       {/* Header */}
       <div className="flex items-center justify-between p-4 border-b">
-        <button onClick={handleBack}>
+        <button onClick={handleBack} disabled={isSubmitting}>
           <ArrowLeft className="w-6 h-6 text-gray-600" />
         </button>
         <h1 className="text-lg font-semibold">Create listing</h1>
@@ -114,8 +186,11 @@ export function ListingForm() {
                 placeholder="Blender"
                 value={formData.name}
                 onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className={`w-full px-4 py-3 bg-gray-50 border ${
+                  errors.name ? 'border-red-500' : 'border-gray-200'
+                } rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500`}
               />
+              {errors.name && <p className="mt-1 text-sm text-red-500">{errors.name}</p>}
             </div>
 
             <div>
@@ -126,11 +201,12 @@ export function ListingForm() {
                 {categories.map((category) => (
                   <button
                     key={category.id}
+                    type="button"
                     onClick={() => setFormData(prev => ({ ...prev, category: category.id }))}
                     className={`w-full flex items-center justify-between p-4 rounded-lg border-2 ${
                       formData.category === category.id
                         ? 'border-teal-500 bg-teal-50'
-                        : 'border-gray-200'
+                        : errors.category ? 'border-red-200' : 'border-gray-200'
                     }`}
                   >
                     <div className="flex items-center">
@@ -145,6 +221,7 @@ export function ListingForm() {
                   </button>
                 ))}
               </div>
+              {errors.category && <p className="mt-1 text-sm text-red-500">{errors.category}</p>}
             </div>
 
             <div>
@@ -173,8 +250,26 @@ export function ListingForm() {
                 disabled={formData.isFree}
                 value={formData.price}
                 onChange={(e) => setFormData(prev => ({ ...prev, price: e.target.value }))}
-                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 disabled:opacity-50"
+                className={`w-full px-4 py-3 bg-gray-50 border ${
+                  errors.price ? 'border-red-500' : 'border-gray-200'
+                } rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 disabled:opacity-50`}
               />
+              {errors.price && <p className="mt-1 text-sm text-red-500">{errors.price}</p>}
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Select Location
+              </label>
+              <select
+                value={formData.location}
+                onChange={(e) => setFormData(prev => ({ ...prev, location: e.target.value }))}
+                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+              >
+                {locations.map(location => (
+                  <option key={location} value={location}>{location}</option>
+                ))}
+              </select>
             </div>
           </div>
         )}
@@ -186,11 +281,14 @@ export function ListingForm() {
               <label className="block text-sm font-medium text-gray-700 mb-3">
                 Upload product Photo
               </label>
-              <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
+              <div className={`border-2 border-dashed ${
+                errors.image ? 'border-red-300' : 'border-gray-300'
+              } rounded-lg p-8 text-center`}>
                 {imagePreview ? (
                   <div className="relative">
                     <img src={imagePreview} alt="Preview" className="w-32 h-32 object-cover rounded-lg mx-auto" />
                     <button
+                      type="button"
                       onClick={() => {
                         setImagePreview(null);
                         setFormData(prev => ({ ...prev, image: null }));
@@ -220,6 +318,7 @@ export function ListingForm() {
                   {imagePreview ? 'Change Photo' : 'Choose Photo'}
                 </label>
               </div>
+              {errors.image && <p className="mt-1 text-sm text-red-500">{errors.image}</p>}
             </div>
           </div>
         )}
@@ -232,7 +331,7 @@ export function ListingForm() {
                 Describe Product <span className="text-gray-400">(optional)</span>
               </label>
               <textarea
-                placeholder="This dump has been here for three years now we suffer and no collector has possibly went to throw it beside a primary school where kids can get contaminated..."
+                placeholder="This product has been used for three years but still works perfectly..."
                 value={formData.description}
                 onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                 rows={6}
@@ -247,13 +346,10 @@ export function ListingForm() {
       <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t">
         <button
           onClick={handleNext}
-          disabled={
-            (currentStep === 1 && (!formData.name || !formData.category || (!formData.price && !formData.isFree))) ||
-            (currentStep === 2 && !formData.image)
-          }
-          className="w-full bg-teal-500 text-white py-3 rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+          disabled={isSubmitting}
+          className="w- bg-teal-500 text-white py-3 rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {currentStep === 3 ? 'Upload to Market' : 'Next'}
+          {isSubmitting ? 'Processing...' : currentStep === 3 ? 'Upload to Market' : 'Next'}
         </button>
       </div>
 

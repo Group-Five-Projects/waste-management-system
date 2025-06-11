@@ -1,56 +1,184 @@
+// components/sections/market/ProductDetail.tsx
 'use client';
 
+import { useState, useEffect, JSX } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useParams, useRouter } from 'next/navigation';
+import { ArrowLeft, MapPin } from 'lucide-react';
+import { fetchProductById } from '@/lib/services/marketplace';
+import { Product } from '@/types/marketplace';
 
-export const ProductDetail = () => {
+interface ImageErrorEvent extends React.SyntheticEvent<HTMLImageElement, Event> {
+  target: HTMLImageElement;
+}
+
+export const ProductDetail = (): JSX.Element => {
+  const router = useRouter();
+  const params = useParams();
+  const [product, setProduct] = useState<Product | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    const loadProduct = async (): Promise<void> => {
+      try {
+        if (params.id) {
+          const productData = await fetchProductById(params.id as string);
+          setProduct(productData);
+        }
+      } catch (error) {
+        console.error('Failed to fetch product:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    void loadProduct();
+  }, [params.id]);
+
+  const handleImageError = (e: ImageErrorEvent): void => {
+    e.target.src = '/placeholder-product.png';
+  };
+
+  const handleBuyFromVendor = (): void => {
+    {
+      // Fallback for when WhatsApp number is not available
+      alert(`Contact the seller to buy ${product?.name || 'this product'}`);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-white">
+        <div className="px-4 py-4 sticky top-0 bg-white z-10 border-b flex justify-between items-center">
+          <button 
+            onClick={() => router.back()} 
+            className="text-gray-500 hover:text-gray-700 transition-colors"
+            aria-label="Go back"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </button>
+          <h1 className="text-lg font-semibold text-gray-800">Product Detail</h1>
+          <div className="w-5" />
+        </div>
+
+        <div className="px-4 py-6">
+          <div className="bg-gray-100 h-80 rounded-2xl mb-6 animate-pulse" />
+          <div className="space-y-3 animate-pulse">
+            <div className="h-7 bg-gray-200 rounded w-3/4" />
+            <div className="h-4 bg-gray-200 rounded w-1/2" />
+            <div className="h-4 bg-gray-200 rounded w-1/3" />
+            <div className="h-8 bg-gray-200 rounded w-1/4 mt-4" />
+            <div className="h-24 bg-gray-200 rounded w-full mt-6" />
+            <div className="h-14 bg-gray-200 rounded-xl w-full mt-8" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!product) {
+    return (
+      <div className="min-h-screen bg-white">
+        <div className="px-4 py-4 sticky top-0 bg-white z-10 border-b flex justify-between items-center">
+          <Link 
+            href="/market" 
+            className="text-gray-500 hover:text-gray-700 transition-colors"
+            aria-label="Back to marketplace"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Link>
+          <h1 className="text-lg font-semibold text-gray-800">Product Detail</h1>
+          <div className="w-5" />
+        </div>
+
+        <div className="px-4 py-12 text-center">
+          <h2 className="text-xl font-semibold text-gray-800 mb-2">Product Not Found</h2>
+          <p className="text-gray-600 mb-6">The product you're looking for doesn't exist or has been removed.</p>
+          <Link 
+            href="/market" 
+            className="inline-block bg-teal-500 hover:bg-emerald-600 text-white px-6 py-3 rounded-xl font-medium transition-colors"
+          >
+            Back to Marketplace
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div>
-      <div className="px-4 py-4 sticky top-0 bg-white z-10 border-b flex justify-between items-center">
-        <Link href="/market" className="text-gray-500">
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-            <path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
-          </svg>
-        </Link>
-        <h1 className="text-xl font-bold text-gray-800">Product Detail</h1>
-        <div className="w-5"></div> {/* Spacer for alignment */}
+    <div className="min-h-screen bg-white">
+      {/* Header */}
+      <div className="px-4 py-4 sticky top-0 bg-white z-10 border-b border-gray-100 flex justify-between items-center">
+        <button 
+          onClick={() => router.back()} 
+          className="text-gray-500 hover:text-gray-700 transition-colors"
+          aria-label="Go back"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </button>
+        <h1 className="text-lg font-semibold text-gray-800">Product Detail</h1>
+        <div className="w-5" />
       </div>
 
-      <div className="px-4 py-4">
-        <div className="bg-gray-100 h-64 rounded-lg mb-4 flex items-center justify-center">
+      <div className="px-4 py-6">
+        {/* Product Image */}
+        <div className="bg-gray-50 h-80 rounded-2xl mb-6 flex items-center justify-center relative overflow-hidden">
           <Image 
-            src="/images/products/1.jpg" 
-            alt="Pressing Iron"
-            width={160}
-            height={160}
-            className="object-contain"
+            src={product.imageUrl || '/placeholder-product.png'} 
+            alt={product.name}
+            fill
+            className="object-cover"
+            onError={handleImageError}
+            priority
           />
         </div>
 
-        <div className="mb-6">
-          <h2 className="text-xl font-bold text-gray-800 mb-1">Pressing Iron</h2>
-          <div className="flex items-center mb-3">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-gray-400 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            <span className="text-sm text-gray-500">Malingo</span>
-          </div>
-          <div className="flex items-center mb-4">
-            <div className="bg-teal-100 text-teal-800 text-xs px-2 py-1 rounded mr-2">Available</div>
-            <span className="text-sm text-gray-500">Shoply. Organic.</span>
-          </div>
-          <p className="text-2xl font-bold text-gray-800">1000 xaf</p>
-        </div>
+        {/* Product Info */}
+        <div className="mb-8">
+          {/* Product Name */}
+          <h2 className="text-2xl font-bold text-gray-900 mb-3 leading-tight">
+            {product.name}
+          </h2>
+          
+          {/* Subtitle */}
+          <p className="text-gray-600 text-base mb-4">
+            {product.seller?.name || 'Anonymous'}. {product.category}.
+          </p>
 
-        <div className="mb-6">
-          <h3 className="text-sm font-medium text-gray-700 mb-2">Description</h3>
-          <p className="text-sm text-gray-600">
-            You might want to add other things you know about this dump, like its duration and effects in the area
+          {/* Location and Status */}
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center">
+              <MapPin className="h-4 w-4 text-gray-400 mr-1" />
+              <span className="text-sm font-medium text-gray-700">{product.location}</span>
+            </div>
+            <div className="bg-emerald-100 text-teal-700 text-xs font-medium px-3 py-1 rounded-full">
+              {product.status === 'active' ? 'Available' : product.status}
+            </div>
+          </div>
+
+          {/* Price */}
+          <p className="text-3xl font-bold text-gray-900 mb-6">
+            {product.isFree ? 'FREE' : `${product.price} XAF`}
           </p>
         </div>
 
-        <button className="w-full py-3 bg-teal-600 text-white rounded-lg font-medium">
+        {/* Description */}
+        {product.description && (
+          <div className="mb-8">
+            <h3 className="text-lg font-semibold text-gray-900 mb-3">Description</h3>
+            <p className="text-gray-600 leading-relaxed">
+              {product.description}
+            </p>
+          </div>
+        )}
+
+        {/* Buy Button */}
+        <button 
+          onClick={handleBuyFromVendor}
+          className="w-full py-4 bg-teal-500 hover:bg-teal-600 text-white rounded-xl font-semibold text-lg transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
+          type="button"
+        >
           Buy from vendor
         </button>
       </div>

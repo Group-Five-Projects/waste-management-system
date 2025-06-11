@@ -1,23 +1,25 @@
+// components/sections/market/FiltersSection.tsx
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Search, Filter, X } from 'lucide-react';
-
-interface FilterState {
-  search: string;
-  categories: string[];
-  locations: string[];
-  pricing: string;
-}
+import { useRouter, usePathname } from 'next/navigation';
+import Link from 'next/link';
+import { FilterState } from '@/types/marketplace';
 
 interface FiltersSectionProps {
-  onFiltersChange?: (filters: FilterState) => void;
+  onFiltersChange: (filters: FilterState) => void;
 }
 
 export function FiltersSection({ onFiltersChange }: FiltersSectionProps) {
+  const router = useRouter();
+  const pathname = usePathname();
   const [showFilters, setShowFilters] = useState(false);
   const [activeTab, setActiveTab] = useState<'category' | 'location' | 'pricing'>('category');
-  const [currentView, setCurrentView] = useState<'all' | 'my-sales'>('my-sales');
+  const [currentView, setCurrentView] = useState<'all' | 'my-sales'>(
+    pathname === '/market/my-sales' ? 'my-sales' : 'all'
+  );
+  
   const [filters, setFilters] = useState<FilterState>({
     search: '',
     categories: [],
@@ -28,7 +30,7 @@ export function FiltersSection({ onFiltersChange }: FiltersSectionProps) {
   const categories = [
     { id: 'equipment', label: 'Equipment', icon: '⚙️' },
     { id: 'organic', label: 'Organic', icon: '🍃' },
-    { id: 'clothes', label: 'Clothes', icon: '👕' },
+    { id: 'clothing', label: 'Clothes', icon: '👕' },
     { id: 'plastic', label: 'Plastic', icon: '🧴' }
   ];
 
@@ -47,6 +49,14 @@ export function FiltersSection({ onFiltersChange }: FiltersSectionProps) {
     'Discounted'
   ];
 
+  useEffect(() => {
+    if (currentView === 'my-sales') {
+      router.push('/market/my-sales');
+    } else if (pathname !== '/market') {
+      router.push('/market');
+    }
+  }, [currentView, router, pathname]);
+
   const handleCategoryToggle = (categoryId: string) => {
     const newCategories = filters.categories.includes(categoryId)
       ? filters.categories.filter(c => c !== categoryId)
@@ -54,7 +64,6 @@ export function FiltersSection({ onFiltersChange }: FiltersSectionProps) {
     
     const newFilters = { ...filters, categories: newCategories };
     setFilters(newFilters);
-    onFiltersChange?.(newFilters);
   };
 
   const handleLocationToggle = (location: string) => {
@@ -64,7 +73,6 @@ export function FiltersSection({ onFiltersChange }: FiltersSectionProps) {
     
     const newFilters = { ...filters, locations: newLocations };
     setFilters(newFilters);
-    onFiltersChange?.(newFilters);
   };
 
   const handlePricingSelect = (pricing: string) => {
@@ -73,7 +81,6 @@ export function FiltersSection({ onFiltersChange }: FiltersSectionProps) {
       pricing: filters.pricing === pricing ? '' : pricing 
     };
     setFilters(newFilters);
-    onFiltersChange?.(newFilters);
   };
 
   const handleReset = () => {
@@ -84,18 +91,23 @@ export function FiltersSection({ onFiltersChange }: FiltersSectionProps) {
       pricing: ''
     };
     setFilters(resetFilters);
-    onFiltersChange?.(resetFilters);
+    onFiltersChange(resetFilters);
+    setShowFilters(false);
   };
 
   const handleApply = () => {
     setShowFilters(false);
-    onFiltersChange?.(filters);
+    onFiltersChange(filters);
   };
 
   const handleSearchChange = (value: string) => {
     const newFilters = { ...filters, search: value };
     setFilters(newFilters);
-    onFiltersChange?.(newFilters);
+  };
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onFiltersChange(filters);
   };
 
   const renderFilterContent = () => {
@@ -199,7 +211,7 @@ export function FiltersSection({ onFiltersChange }: FiltersSectionProps) {
   return (
     <div className="px-4 py-3 border-b bg-white">
       {/* Search Bar */}
-      <div className="relative mb-3">
+      <form onSubmit={handleSearchSubmit} className="relative mb-3">
         <div className="flex items-center">
           <div className="flex-1 relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -212,13 +224,14 @@ export function FiltersSection({ onFiltersChange }: FiltersSectionProps) {
             />
           </div>
           <button
+            type="button"
             onClick={() => setShowFilters(true)}
             className="ml-3 p-2.5 bg-teal-500 rounded-lg"
           >
             <Filter className="w-4 h-4 text-white" />
           </button>
         </div>
-      </div>
+      </form>
 
       {/* Tabs */}
       <div className="flex space-x-6">
@@ -242,9 +255,9 @@ export function FiltersSection({ onFiltersChange }: FiltersSectionProps) {
         >
           My sales
         </button>
-        <button className="bg-teal-500 text-white px-4 py-1.5 rounded-full text-sm font-medium">
-          Buy Product
-        </button>
+        <Link href="/market/create-listing" className="bg-teal-500 text-white px-4 py-1.5 rounded-full text-sm font-medium">
+          Sell Product
+        </Link>
       </div>
 
       {/* Filter Modal */}

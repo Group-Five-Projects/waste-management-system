@@ -1,43 +1,100 @@
+// components/sections/market/MySalesList.tsx
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ArrowLeft, Share2, Edit3, Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-
-interface SalesItem {
-  id: string;
-  name: string;
-  category: string;
-  price: number;
-  isFree: boolean;
-  image: string;
-  status: 'active' | 'sold' | 'pending';
-  createdAt: string;
-}
+import { fetchUserListings } from '@/lib/services/marketplace';
+import { Product } from '@/types/marketplace';
 
 export function MySalesList() {
   const router = useRouter();
-  const [salesItems] = useState<SalesItem[]>([
-    // Empty array for "no sales" state - add items here for testing
-  ]);
+  const [salesItems, setSalesItems] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const handleShare = (item: SalesItem) => {
+  useEffect(() => {
+    const loadUserListings = async () => {
+      try {
+        // In a real app, you'd get the user ID from auth context
+        const userId = 'current-user';
+        const listings = await fetchUserListings(userId);
+        setSalesItems(listings);
+      } catch (error) {
+        console.error('Failed to fetch user listings:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadUserListings();
+  }, []);
+
+  const handleShare = (item: Product) => {
     if (navigator.share) {
       navigator.share({
         title: item.name,
         text: `Check out this ${item.category} for ${item.isFree ? 'free' : `${item.price} XAF`}`,
         url: `${window.location.origin}/market/${item.id}`
+      }).catch(err => {
+        console.error('Share failed:', err);
+        copyToClipboard(item);
       });
     } else {
-      // Fallback for browsers that don't support Web Share API
-      navigator.clipboard.writeText(`${window.location.origin}/market/${item.id}`);
-      alert('Link copied to clipboard!');
+      copyToClipboard(item);
     }
   };
 
-  const handleEdit = (item: SalesItem) => {
+  const copyToClipboard = (item: Product) => {
+    const url = `${window.location.origin}/market/${item.id}`;
+    navigator.clipboard.writeText(url)
+      .then(() => {
+        alert('Link copied to clipboard!');
+      })
+      .catch(err => {
+        console.error('Failed to copy:', err);
+      });
+  };
+
+  const handleEdit = (item: Product) => {
     router.push(`/market/edit-listing/${item.id}`);
   };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-white">
+        <div className="flex items-center justify-between p-4 border-b">
+          <button onClick={() => router.back()}>
+            <ArrowLeft className="w-6 h-6 text-gray-600" />
+          </button>
+          <h1 className="text-lg font-semibold">My Sales</h1>
+          <div></div>
+        </div>
+        <div className="p-4">
+          <div className="animate-pulse space-y-4">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="bg-white border border-gray-200 rounded-xl p-4 mb-4 shadow-sm">
+                <div className="flex gap-4">
+                  <div className="w-20 h-20 bg-gray-200 rounded-lg"></div>
+                  <div className="flex-1">
+                    <div className="h-5 bg-gray-200 rounded w-3/4 mb-2"></div>
+                    <div className="h-4 bg-gray-200 rounded w-1/2 mb-2"></div>
+                    <div className="h-4 bg-gray-200 rounded w-1/3 mb-3"></div>
+                    <div className="flex justify-between">
+                      <div className="h-6 bg-gray-200 rounded w-20"></div>
+                      <div className="flex gap-2">
+                        <div className="w-8 h-8 bg-gray-200 rounded-lg"></div>
+                        <div className="w-8 h-8 bg-gray-200 rounded-lg"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (salesItems.length === 0) {
     return (
@@ -96,7 +153,7 @@ export function MySalesList() {
               {/* Product Image */}
               <div className="w-20 h-20 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
                 <img
-                  src={item.image}
+                  src={item.imageUrl}
                   alt={item.name}
                   className="w-full h-full object-cover"
                 />
