@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Search, Filter, X } from 'lucide-react';
+import { Search, X ,ListFilter} from 'lucide-react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { FilterState } from '@/types/marketplace';
@@ -228,7 +228,7 @@ export function FiltersSection({ onFiltersChange }: FiltersSectionProps) {
             onClick={() => setShowFilters(true)}
             className="ml-3 p-2.5 bg-teal-500 rounded-lg"
           >
-            <Filter className="w-4 h-4 text-white" />
+            <ListFilter className="w-4 h-4 text-white" />
           </button>
         </div>
       </form>
