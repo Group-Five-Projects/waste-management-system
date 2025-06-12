@@ -74,7 +74,7 @@ export const CollectorsList = () => {
               <div className="flex-1">
                 <div className="flex justify-between items-start mb-1 border-b-1 border-gray-300">
                   <h3 className="font-semibold text-gray-900 text-base">{collector.name}</h3>
-                  <p className="text-sm text-gray-500 mb-3">{collector.location}</p>
+                  <p className="text-xs text-gray-500 mb-3">{collector.location}</p>
                   <div className="flex items-center">
                     <span className="text-sm font-medium text-gray-900 mr-1">{collector.rating}</span>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFC107" xmlns="http://www.w3.org/2000/svg">

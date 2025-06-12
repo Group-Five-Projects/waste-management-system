@@ -98,7 +98,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({ filters }) => {
             
             <div className="p-4">
               <div className="flex justify-between items-start mb-2">
-                <h3 className="font-semibold text-gray-900 text-base">{product.name}</h3>
+                <h3 className="font-semibold text-sm text-gray-900 ">{product.name}</h3>
                 <span className="text-teal-500 text-xs px-2 py-1 rounded-full font-medium">
                   Available
                 </span>
