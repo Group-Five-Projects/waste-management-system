@@ -1,7 +1,7 @@
-'use client'
+'use client';
 
-import React, { useState, useEffect } from 'react';
-// Removed Firebase imports as backend logic is temporarily removed
+import React, { useState } from 'react';
+import Image from 'next/image';
 
 // Type definitions
 interface NavigationData {
@@ -9,20 +9,23 @@ interface NavigationData {
   email?: string;
   password?: string;
   accountType?: string;
-  [key: string]: any;
+  location?: string;
+  priceRate?: {
+    highest: string;
+    lowest: string;
+  };
+  workingHours?: {
+    start: string;
+    end: string;
+  };
+  wasteType?: string;
 }
 
 interface NavigateFunction {
   (screen: string, data?: NavigationData): void;
 }
 
-interface RegistrationData {
-  name?: string;
-  email?: string;
-  password?: string;
-  accountType?: string;
-  [key: string]: any;
-}
+type RegistrationData = NavigationData;
 
 // Main App component
 function AuthenticationApp() {
@@ -32,8 +35,11 @@ function AuthenticationApp() {
   const [registrationData, setRegistrationData] = useState<RegistrationData>({});
 
   // Function to navigate between screens
-  const navigateTo: NavigateFunction = (screen: string, data: NavigationData = {}) => {
-    setRegistrationData(prevData => ({ ...prevData, ...data }));
+  const navigateTo: NavigateFunction = (
+    screen: string,
+    data: NavigationData = {}
+  ) => {
+    setRegistrationData((prevData) => ({ ...prevData, ...data }));
     setCurrentScreen(screen);
   };
 
@@ -45,7 +51,12 @@ function AuthenticationApp() {
       case 'register':
         return <Register navigateTo={navigateTo} />;
       case 'trashCollectorDetails':
-        return <TrashCollectorDetails navigateTo={navigateTo} registrationData={registrationData} />;
+        return (
+          <TrashCollectorDetails
+            navigateTo={navigateTo}
+            registrationData={registrationData}
+          />
+        );
       case 'success':
         return <Success navigateTo={navigateTo} />;
       default:
@@ -69,9 +80,16 @@ interface LoginProps {
 function Login({ navigateTo }: LoginProps) {
   return (
     <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md my-auto">
-      <h2 className="text-3xl font-bold mb-6 text-center text-gray-800">Sign In</h2>
+      <h2 className="text-3xl font-bold mb-6 text-center text-gray-800">
+        Sign In
+      </h2>
       <div className="mb-4">
-        <label htmlFor="email" className="block text-gray-700 text-sm font-semibold mb-2">Email</label>
+        <label
+          htmlFor="email"
+          className="block text-gray-700 text-sm font-semibold mb-2"
+        >
+          Email
+        </label>
         <input
           type="email"
           id="email"
@@ -80,7 +98,12 @@ function Login({ navigateTo }: LoginProps) {
         />
       </div>
       <div className="mb-6">
-        <label htmlFor="password" className="block text-gray-700 text-sm font-semibold mb-2">Password</label>
+        <label
+          htmlFor="password"
+          className="block text-gray-700 text-sm font-semibold mb-2"
+        >
+          Password
+        </label>
         <input
           type="password"
           id="password"
@@ -89,13 +112,15 @@ function Login({ navigateTo }: LoginProps) {
         />
       </div>
       <button
-        onClick={() => { /* Simulate login, not implemented for this flow */ }}
+        onClick={() => {
+          /* Simulate login, not implemented for this flow */
+        }}
         className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-4 rounded-xl focus:outline-none focus:shadow-outline transition duration-200"
       >
         Sign In
       </button>
       <p className="text-center text-gray-600 text-sm mt-4">
-        I'm a new user.{" "}
+        I&apos;m a new user.{' '}
         <button
           onClick={() => navigateTo('register')}
           className="text-emerald-500 hover:text-emerald-600 font-bold focus:outline-none"
@@ -121,7 +146,7 @@ function Register({ navigateTo }: RegisterProps) {
   const handleRegister = () => {
     // Basic validation
     if (!name || !email || !password) {
-      console.log("Please fill in all fields.");
+      console.log('Please fill in all fields.');
       return;
     }
 
@@ -131,21 +156,34 @@ function Register({ navigateTo }: RegisterProps) {
       accountType,
     };
 
-    console.log("Simulating user registration:", userData);
+    console.log('Simulating user registration:', userData);
 
     if (accountType === 'Resident') {
       navigateTo('success');
-    } else { // Trash Collector
-      navigateTo('trashCollectorDetails', { name, email, password, accountType });
+    } else {
+      // Trash Collector
+      navigateTo('trashCollectorDetails', {
+        name,
+        email,
+        password,
+        accountType,
+      });
     }
   };
 
   return (
     // Added my-auto to center vertically if content is short, and ensure scrolling if long
     <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md my-auto">
-      <h2 className="text-3xl font-bold mb-6 text-center text-gray-800">Register</h2>
+      <h2 className="text-3xl font-bold mb-6 text-center text-gray-800">
+        Register
+      </h2>
       <div className="mb-4">
-        <label htmlFor="name" className="block text-gray-700 text-sm font-semibold mb-2">Name</label>
+        <label
+          htmlFor="name"
+          className="block text-gray-700 text-sm font-semibold mb-2"
+        >
+          Name
+        </label>
         <input
           type="text"
           id="name"
@@ -156,7 +194,12 @@ function Register({ navigateTo }: RegisterProps) {
         />
       </div>
       <div className="mb-4">
-        <label htmlFor="email" className="block text-gray-700 text-sm font-semibold mb-2">Email</label>
+        <label
+          htmlFor="email"
+          className="block text-gray-700 text-sm font-semibold mb-2"
+        >
+          Email
+        </label>
         <input
           type="email"
           id="email"
@@ -167,7 +210,12 @@ function Register({ navigateTo }: RegisterProps) {
         />
       </div>
       <div className="mb-4">
-        <label htmlFor="password" className="block text-gray-700 text-sm font-semibold mb-2">Password</label>
+        <label
+          htmlFor="password"
+          className="block text-gray-700 text-sm font-semibold mb-2"
+        >
+          Password
+        </label>
         <input
           type="password"
           id="password"
@@ -178,7 +226,12 @@ function Register({ navigateTo }: RegisterProps) {
         />
       </div>
       <div className="mb-6">
-        <label htmlFor="accountType" className="block text-gray-700 text-sm font-semibold mb-2">Account type</label>
+        <label
+          htmlFor="accountType"
+          className="block text-gray-700 text-sm font-semibold mb-2"
+        >
+          Account type
+        </label>
         <div className="relative">
           <select
             id="accountType"
@@ -190,7 +243,13 @@ function Register({ navigateTo }: RegisterProps) {
             <option>Trash Collector</option>
           </select>
           <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-            <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+            <svg
+              className="fill-current h-4 w-4"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 20 20"
+            >
+              <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+            </svg>
           </div>
         </div>
       </div>
@@ -201,7 +260,7 @@ function Register({ navigateTo }: RegisterProps) {
         {accountType === 'Resident' ? 'Register' : 'Next'}
       </button>
       <p className="text-center text-gray-600 text-sm mt-4">
-        Already have an account?{" "}
+        Already have an account?{' '}
         <button
           onClick={() => navigateTo('login')}
           className="text-emerald-500 hover:text-emerald-600 font-bold focus:outline-none"
@@ -219,7 +278,10 @@ interface TrashCollectorDetailsProps {
   registrationData: RegistrationData;
 }
 
-function TrashCollectorDetails({ navigateTo, registrationData }: TrashCollectorDetailsProps) {
+function TrashCollectorDetails({
+  navigateTo,
+  registrationData,
+}: TrashCollectorDetailsProps) {
   const [location, setLocation] = useState<string>('Kitchen corners, Malingo');
   const [priceRateHighest, setPriceRateHighest] = useState<string>('');
   const [priceRateLowest, setPriceRateLowest] = useState<string>('');
@@ -233,8 +295,15 @@ function TrashCollectorDetails({ navigateTo, registrationData }: TrashCollectorD
 
   const handleFinalRegister = () => {
     // Basic validation for trash collector details
-    if (!location || !priceRateHighest || !priceRateLowest || !workingHoursStart || !workingHoursEnd || !wasteType) {
-      console.log("Please fill in all trash collector details.");
+    if (
+      !location ||
+      !priceRateHighest ||
+      !priceRateLowest ||
+      !workingHoursStart ||
+      !workingHoursEnd ||
+      !wasteType
+    ) {
+      console.log('Please fill in all trash collector details.');
       return;
     }
 
@@ -252,7 +321,7 @@ function TrashCollectorDetails({ navigateTo, registrationData }: TrashCollectorD
       wasteType,
     };
 
-    console.log("Simulating trash collector registration:", trashCollectorData);
+    console.log('Simulating trash collector registration:', trashCollectorData);
     navigateTo('success');
   };
 
@@ -260,43 +329,82 @@ function TrashCollectorDetails({ navigateTo, registrationData }: TrashCollectorD
     // Ensured container explicitly allows for scrolling if content is long
     <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md my-auto flex flex-col overflow-y-auto max-h-[90vh]">
       <div className="flex items-center mb-6">
-        <button onClick={() => navigateTo('register')} className="text-gray-600 hover:text-gray-800 mr-4">
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+        <button
+          onClick={() => navigateTo('register')}
+          className="text-gray-600 hover:text-gray-800 mr-4"
+        >
+          <svg
+            className="w-6 h-6"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+              d="M10 19l-7-7m0 0l7-7m-7 7h18"
+            ></path>
           </svg>
         </button>
-        <h2 className="text-3xl font-bold text-gray-800">Continue Registration</h2>
+        <h2 className="text-3xl font-bold text-gray-800">
+          Continue Registration
+        </h2>
       </div>
       <div className="mb-4">
-        <label htmlFor="location" className="block text-gray-700 text-sm font-semibold mb-2">Location</label>
-        <p className="text-gray-600 text-xs mt-1">Our system automatically detects your location, you can manually edit if it's not correct.</p>
-        <br></br>
+        <label
+          htmlFor="location"
+          className="block text-gray-700 text-sm font-semibold mb-2"
+        >
+          Location
+        </label>
+        <p className="text-gray-600 text-xs mt-1">
+          Our system automatically detects your location, you can manually edit
+          if it&apos;s not correct.
+        </p>
+        <br />
         <div className="relative">
           <input
             type="text"
             id="location"
             className="shadow appearance-none border border-gray-300 rounded-xl w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-emerald-500 pr-10"
-            placeholder="Kitchen corners, Malingo" // Placeholder as per image
+            placeholder="Kitchen corners, Malingo"
             value={location}
             onChange={(e) => setLocation(e.target.value)}
           />
           {/* Edit icon for location */}
           <div className="absolute inset-y-0 right-0 flex items-center px-3 text-gray-700">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.232z"></path>
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.232z"
+              ></path>
             </svg>
           </div>
         </div>
       </div>
 
       <div className="mb-4">
-        <label className="block text-gray-700 text-sm font-semibold mb-2">Price rate</label>
-        <p className="text-gray-600 text-xs mb-2">Input your highest and lowest price for collecting trash</p>
+        <label className="block text-gray-700 text-sm font-semibold mb-2">
+          Price rate
+        </label>
+        <p className="text-gray-600 text-xs mb-2">
+          Input your highest and lowest price for collecting trash
+        </p>
         <div className="flex space-x-2 items-center">
           <input
             type="number"
             className="shadow appearance-none border border-gray-300 rounded-xl w-1/2 py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            placeholder="Highest price" // Placeholder as per image
+            placeholder="Highest price"
             value={priceRateHighest}
             onChange={(e) => setPriceRateHighest(e.target.value)}
           />
@@ -304,7 +412,7 @@ function TrashCollectorDetails({ navigateTo, registrationData }: TrashCollectorD
           <input
             type="number"
             className="shadow appearance-none border border-gray-300 rounded-xl w-1/2 py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            placeholder="Lowest price" // Placeholder as per image
+            placeholder="Lowest price"
             value={priceRateLowest}
             onChange={(e) => setPriceRateLowest(e.target.value)}
           />
@@ -313,13 +421,17 @@ function TrashCollectorDetails({ navigateTo, registrationData }: TrashCollectorD
       </div>
 
       <div className="mb-4">
-        <label className="block text-gray-700 text-sm font-semibold mb-2">Working hours</label>
-        <p className="text-gray-600 text-xs mb-2">Input your working hours for collecting trash</p>
+        <label className="block text-gray-700 text-sm font-semibold mb-2">
+          Working hours
+        </label>
+        <p className="text-gray-600 text-xs mb-2">
+          Input your working hours for collecting trash
+        </p>
         <div className="flex space-x-2 items-center">
           <input
             type="time"
             className="shadow appearance-none border border-gray-300 rounded-xl w-1/2 py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            placeholder="Start time" // Placeholder as per image
+            placeholder="Start time"
             value={workingHoursStart}
             onChange={(e) => setWorkingHoursStart(e.target.value)}
           />
@@ -327,7 +439,7 @@ function TrashCollectorDetails({ navigateTo, registrationData }: TrashCollectorD
           <input
             type="time"
             className="shadow appearance-none border border-gray-300 rounded-xl w-1/2 py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            placeholder="End time" // Placeholder as per image
+            placeholder="End time"
             value={workingHoursEnd}
             onChange={(e) => setWorkingHoursEnd(e.target.value)}
           />
@@ -335,10 +447,18 @@ function TrashCollectorDetails({ navigateTo, registrationData }: TrashCollectorD
       </div>
 
       <div className="mb-6">
-        <label className="block text-gray-700 text-sm font-semibold mb-2">Waste type</label>
-        <p className="text-gray-600 text-xs mb-2">Select the type of waste you collect</p>
+        <label className="block text-gray-700 text-sm font-semibold mb-2">
+          Waste type
+        </label>
+        <p className="text-gray-600 text-xs mb-2">
+          Select the type of waste you collect
+        </p>
         {/* Updated waste type options with icons and correct styling for radio buttons */}
-        {[{ type: 'Electronics', icon: '🔋' }, { type: 'Plastic', icon: '🧴' }, { type: 'Organic', icon: '🍂' }].map(item => (
+        {[
+          { type: 'Electronics', icon: '🔋' },
+          { type: 'Plastic', icon: '🧴' },
+          { type: 'Organic', icon: '🍂' },
+        ].map((item) => (
           <div key={item.type} className="flex items-center mb-2">
             <input
               type="radio"
@@ -348,12 +468,21 @@ function TrashCollectorDetails({ navigateTo, registrationData }: TrashCollectorD
               checked={wasteType === item.type}
               onChange={() => handleWasteTypeChange(item.type)}
             />
-            <label htmlFor={`waste-${item.type}`} className="flex items-center cursor-pointer w-full py-2 px-3 rounded-xl border border-gray-200 hover:bg-gray-50 transition duration-150 ease-in-out">
+            <label
+              htmlFor={`waste-${item.type}`}
+              className="flex items-center cursor-pointer w-full py-2 px-3 rounded-xl border border-gray-200 hover:bg-gray-50 transition duration-150 ease-in-out"
+            >
               <span className="text-2xl mr-3">{item.icon}</span> {/* Icon */}
               <span className="text-gray-700 flex-grow">{item.type}</span>
               {/* Custom radio button visual with green fill when selected */}
-              <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center
-                ${wasteType === item.type ? 'border-emerald-500 bg-emerald-500' : 'border-gray-300 bg-white'}`}>
+              <div
+                className={`w-5 h-5 rounded-full border-2 flex items-center justify-center
+                ${
+                  wasteType === item.type
+                    ? 'border-emerald-500 bg-emerald-500'
+                    : 'border-gray-300 bg-white'
+                }`}
+              >
                 {wasteType === item.type && (
                   <div className="w-2.5 h-2.5 rounded-full bg-white"></div> // Smaller white circle for selected state
                 )}
@@ -382,14 +511,19 @@ function Success({ navigateTo }: SuccessProps) {
   return (
     <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md text-center my-auto">
       <div className="mb-6 flex justify-center">
-        <img
-          src="/assets/images/undraw_completing_gsf8 1.png" // Updated path for public asset
+        <Image
+          src="/assets/images/undraw_completing_gsf8 1.png"
           alt="Success Illustration"
-          className="w-48 h-48 object-contain" // Adjust size as needed
+          width={192}
+          height={192}
+          className="object-contain"
+          priority
         />
       </div>
       <h2 className="text-3xl font-bold mb-4 text-gray-800">Success!</h2>
-      <p className="text-gray-600 mb-6">Congratulations! You have been successfully registered.</p>
+      <p className="text-gray-600 mb-6">
+        Congratulations! You have been successfully registered.
+      </p>
       <button
         onClick={() => navigateTo('login')}
         className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-4 rounded-xl focus:outline-none focus:shadow-outline transition duration-200"

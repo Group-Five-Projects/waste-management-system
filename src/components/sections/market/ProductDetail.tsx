@@ -94,7 +94,7 @@ export const ProductDetail = (): JSX.Element => {
 
         <div className="px-4 py-12 text-center">
           <h2 className="text-xl font-semibold text-gray-800 mb-2">Product Not Found</h2>
-          <p className="text-gray-600 mb-6">The product you're looking for doesn't exist or has been removed.</p>
+          <p className="text-gray-600 mb-6">The product you&apos;re looking for doesn&apos;t exist or has been removed.</p>
           <Link 
             href="/market" 
             className="inline-block bg-teal-500 hover:bg-emerald-600 text-white px-6 py-3 rounded-xl font-medium transition-colors"

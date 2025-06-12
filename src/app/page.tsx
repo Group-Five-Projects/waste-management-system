@@ -2,7 +2,6 @@ import { HeroSection } from '@/components/sections/home/HeroSection';
 import { MarketPreview } from '@/components/sections/home/MarketPreview';
 import { NearbyCollectors } from '@/components/sections/home/NearbyCollectors';
 import { WasteEducation } from '@/components/sections/home/WasteEducation';
-import AuthenticationApp from "./authentication/page";
 import { MapPin } from 'lucide-react';
 
 export default function Home() {

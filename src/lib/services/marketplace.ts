@@ -176,9 +176,10 @@ export const fetchUserListings = async (userId: string): Promise<Product[]> => {
   // Simulate API delay
   await new Promise(resolve => setTimeout(resolve, 400));
   
-  // In a real app, you'd filter by the actual user ID
-  // For now, return an empty array to simulate no listings
-  return [];
+  // Filter products by userId to simulate fetching user's listings
+  const userListings = mockProducts.filter(product => product.seller.id === userId);
+  
+  return userListings;
 };
 
 export const createListing = async (formData: FormData): Promise<{ success: boolean; id?: string }> => {

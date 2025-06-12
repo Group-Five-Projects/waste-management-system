@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Camera, Edit3, CheckCircle, X, WifiOff, ArrowLeft, ChevronRight } from 'lucide-react';
+import { Camera, Edit3, CheckCircle, WifiOff, ArrowLeft, ChevronRight } from 'lucide-react';
 import router from 'next/router';
 import Link from 'next/link';
 
@@ -126,7 +126,7 @@ export default function ReportForm({ step: propStep, setStep: propSetStep }: Rep
             <div>
               <h3 className="text-base font-medium text-gray-900 mb-2">Location</h3>
               <p className="text-sm text-gray-600 mb-4">
-                Our system automatically detects your location, you can manually edit if it's not correct
+                Our system automatically detects your location, you can manually edit if it&apos;s not correct
               </p>
               <div className="relative">
                 <input
@@ -208,7 +208,10 @@ export default function ReportForm({ step: propStep, setStep: propSetStep }: Rep
                   max="3"
                   step="1"
                   value={severity ? severityLevels.findIndex(l => l.name === severity) : -1}
-                  onChange={(e) => setSeverity(severityLevels[(e.target.value as any)].name)}
+                  onChange={(e) => {
+                    const index = parseInt(e.target.value, 10);
+                    setSeverity(severityLevels[index].name);
+                  }}
                   className="w-full h-6 bg-gradient-to-r from-green-500 via-yellow-500 red-500 to-gray-800 rounded-full appearance-none cursor-pointer"
                   style={{
                     background: `linear-gradient(to right, #10b981, #f59e0b, #ef4444, #1f2937)`,

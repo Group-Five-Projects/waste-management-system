@@ -4,6 +4,7 @@
 import { useState, useEffect } from 'react';
 import { ArrowLeft, Share2, Edit3, Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 import { fetchUserListings } from '@/lib/services/marketplace';
 import { Product } from '@/types/marketplace';
 
@@ -151,11 +152,12 @@ export function MySalesList() {
           <div key={item.id} className="bg-white border border-gray-200 rounded-xl p-4 mb-4 shadow-sm">
             <div className="flex gap-4">
               {/* Product Image */}
-              <div className="w-20 h-20 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
-                <img
+              <div className="w-20 h-20 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0 relative">
+                <Image
                   src={item.imageUrl}
                   alt={item.name}
-                  className="w-full h-full object-cover"
+                  fill
+                  className="object-cover"
                 />
               </div>
 
