@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Camera, Edit3, CheckCircle, WifiOff, ArrowLeft, ChevronRight } from 'lucide-react';
 import router from 'next/router';
 import Link from 'next/link';
+import Image from 'next/image';
 
 interface ReportFormProps {
   step?: number;
@@ -17,6 +18,10 @@ export default function ReportForm({ step: propStep, setStep: propSetStep }: Rep
   const [showIdentity, setShowIdentity] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [showNetworkError, setShowNetworkError] = useState(false);
+  const [image, setImage] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const step = propStep || internalStep;
   const setStep = propSetStep || setInternalStep;
@@ -33,6 +38,24 @@ export default function ReportForm({ step: propStep, setStep: propSetStep }: Rep
     { name: 'Blocking', color: 'bg-red-500', emoji: '😠' },
     { name: 'Dangerous', color: 'bg-gray-800', emoji: '💀' }
   ];
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setImage(file);
+      
+      // Create a preview URL for the image
+      const reader = new FileReader();
+      reader.onload = () => {
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const triggerFileInput = () => {
+    fileInputRef.current?.click();
+  };
 
   const toggleWasteType = (type: string) => {
     setWasteType(prev =>
@@ -59,6 +82,8 @@ export default function ReportForm({ step: propStep, setStep: propSetStep }: Rep
     setShowIdentity(false);
     setShowSuccess(false);
     setShowNetworkError(false);
+    setImage(null);
+    setImagePreview(null);
   };
 
   const Header = () => (
@@ -71,7 +96,6 @@ export default function ReportForm({ step: propStep, setStep: propSetStep }: Rep
         <span className="font-semibold text-lg">Create report</span>
       </Link>
       <div className="flex items-center space-x-4">
-      
         <span className="text-teal-500 text-sm font-semibold">View reports</span>
       </div>
     </div>
@@ -113,13 +137,44 @@ export default function ReportForm({ step: propStep, setStep: propSetStep }: Rep
               <p className="text-sm text-gray-600 mb-6">
                 Use camera to take a clear picture of the dump site or upload from your gallery
               </p>
-              <div className="border-2 border-dashed border-gray-300 rounded-xl h-48 flex items-center justify-center bg-gray-50">
-                <div className="text-center">
-                  <Camera className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                  <button className="bg-teal-500 text-white px-6 py-3 rounded-lg text-sm font-medium hover:bg-teal-600 transition-colors">
-                    Take or upload the photo
-                  </button>
-                </div>
+              <div className="border-2 border-dashed border-gray-300 rounded-xl h-48 flex items-center justify-center bg-gray-50 overflow-hidden">
+                {imagePreview ? (
+                  <div className="relative w-full h-full">
+                    <div className="absolute inset-0">
+                      <Image 
+                        src={imagePreview} 
+                        alt="Dump site" 
+                        fill 
+                        style={{ objectFit: 'cover' }} 
+                      />
+                    </div>
+                    <div className="absolute bottom-4 right-4">
+                      <button 
+                        onClick={triggerFileInput}
+                        className="bg-white bg-opacity-80 text-teal-600 px-3 py-1 rounded-lg text-sm font-medium hover:bg-opacity-100 transition-colors"
+                      >
+                        Change
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center">
+                    <Camera className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                    <button 
+                      onClick={triggerFileInput}
+                      className="bg-teal-500 text-white px-6 py-3 rounded-lg text-sm font-medium hover:bg-teal-600 transition-colors"
+                    >
+                      Take or upload the photo
+                    </button>
+                    <input
+                      type="file"
+                      ref={fileInputRef}
+                      accept="image/*"
+                      onChange={handleImageUpload}
+                      className="hidden"
+                    />
+                  </div>
+                )}
               </div>
             </div>
 
@@ -335,7 +390,6 @@ export default function ReportForm({ step: propStep, setStep: propSetStep }: Rep
 
   return (
     <div className="max-w-sm mx-auto bg-white min-h-screen pb-20">
-
       <Header />
 
       <div className="pb-24">
@@ -343,7 +397,7 @@ export default function ReportForm({ step: propStep, setStep: propSetStep }: Rep
       </div>
 
       <NextButton />
-      <StepIndicator  />
+      <StepIndicator />
     </div>
   );
 }

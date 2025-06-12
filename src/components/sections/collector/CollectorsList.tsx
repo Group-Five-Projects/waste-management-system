@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { fetchNearbyCollectors } from '@/lib/services/collector';
 import { Collector } from '@/types/collector';
 
-
 export const CollectorsList = () => {
   const [collectors, setCollectors] = useState<Collector[]>([]);
   const [loading, setLoading] = useState(true);
@@ -14,7 +13,14 @@ export const CollectorsList = () => {
     const loadCollectors = async () => {
       try {
         const data = await fetchNearbyCollectors();
-        setCollectors([...data, ...data]); // Duplicating for demo
+        
+        // Instead of duplicating with the same IDs, create new objects with unique IDs
+        const duplicatedData = data.map((collector, index) => ({
+          ...collector,
+          id: `duplicate-${collector.id}-${index}` // Create a new unique ID for duplicated items
+        }));
+        
+        setCollectors([...data, ...duplicatedData]); // Now each collector has a unique ID
       } catch (error) {
         console.error('Failed to fetch collectors:', error);
       } finally {
@@ -29,7 +35,7 @@ export const CollectorsList = () => {
     return (
       <div className="px-4 py-4 space-y-4">
         {[...Array(4)].map((_, i) => (
-          <div key={i} className="bg-white p-4 rounded-lg border border-gray-100 flex">
+          <div key={`skeleton-${i}`} className="bg-white p-4 rounded-lg border border-gray-100 flex">
             <div className="mr-4 h-12 w-12 bg-gray-200 rounded-full animate-pulse"></div>
             <div className="flex-1 space-y-2">
               <div className="flex justify-between">
@@ -57,10 +63,10 @@ export const CollectorsList = () => {
         {collectors.map((collector) => (
           <Link 
             key={collector.id}
-            href={`/collector/${collector.id}`}
+            href={`/collector/${collector.id.toString().replace('duplicate-', '').split('-')[0]}`}
             className="block bg-white p-4 rounded-lg border border-gray-100 hover:shadow-sm transition-shadow"
           >
-            <div className="flex ">
+            <div className="flex">
               {/* Avatar with colored background and initial */}
               <div className="mr-4 flex-shrink-0">
                 <div className="w-12 h-12 bg-teal-100 rounded-full flex items-center justify-center">
@@ -82,7 +88,6 @@ export const CollectorsList = () => {
                     </svg>
                   </div>
                 </div>
-                
                 
                 {/* Info Grid */}
                 <div className="grid grid-cols-3 gap-4">
