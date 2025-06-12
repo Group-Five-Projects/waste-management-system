@@ -18,7 +18,6 @@ export default function ReportForm({ step: propStep, setStep: propSetStep }: Rep
   const [showIdentity, setShowIdentity] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [showNetworkError, setShowNetworkError] = useState(false);
-  const [image, setImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -42,8 +41,6 @@ export default function ReportForm({ step: propStep, setStep: propSetStep }: Rep
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      setImage(file);
-      
       // Create a preview URL for the image
       const reader = new FileReader();
       reader.onload = () => {
@@ -82,7 +79,6 @@ export default function ReportForm({ step: propStep, setStep: propSetStep }: Rep
     setShowIdentity(false);
     setShowSuccess(false);
     setShowNetworkError(false);
-    setImage(null);
     setImagePreview(null);
   };
 
