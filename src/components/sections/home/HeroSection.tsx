@@ -15,8 +15,8 @@ type ActionItemProps = {
 
 const ActionButton: React.FC<ActionItemProps> = ({ href, iconSrc, altText, label, bgColor }) => (
   <Link href={href} className="flex flex-col items-center text-center flex-1 hover:opacity-80 transition-opacity bg-white p-3 rounded-lg">
-    <div className={`relative w-12 h-12 md:w-20 md:h-20 mb-4 ${bgColor} rounded-full flex items-center justify-center`}>
-      <div className="relative w-8 h-8 md:w-10 md:h-10">
+    <div className={`relative w-8 h-8 md:w-20 md:h-20 mb-4 ${bgColor} rounded-full flex items-center justify-center`}>
+      <div className="relative w-4 h-4 md:w-10 md:h-10">
         <Image
           src={iconSrc}
           alt={altText}
@@ -25,7 +25,7 @@ const ActionButton: React.FC<ActionItemProps> = ({ href, iconSrc, altText, label
         />
       </div>
     </div>
-    <p className="text-sm md:text-base text-gray-800 font-medium leading-tight">{label}</p>
+    <p className="text-xs md:text-base text-gray-800 font-medium leading-tight">{label}</p>
   </Link>
 );
 
