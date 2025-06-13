@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { StarIcon } from 'lucide-react';
 import { fetchNearbyCollectors } from '@/lib/services/collector';
 import { Collector } from '@/types/collector';
 
@@ -34,23 +35,45 @@ export const CollectorsList = () => {
   if (loading) {
     return (
       <div className="px-4 py-4 space-y-4">
-        {[...Array(4)].map((_, i) => (
-          <div key={`skeleton-${i}`} className="bg-white p-4 rounded-lg border border-gray-100 flex">
-            <div className="mr-4 h-12 w-12 bg-gray-200 rounded-full animate-pulse"></div>
-            <div className="flex-1 space-y-2">
-              <div className="flex justify-between">
-                <div className="h-4 bg-gray-200 rounded w-1/3"></div>
-                <div className="h-4 bg-gray-200 rounded w-8"></div>
-              </div>
-              <div className="h-3 bg-gray-200 rounded w-2/3"></div>
-              <div className="grid grid-cols-3 gap-4 mt-3">
-                <div className="h-10 bg-gray-200 rounded"></div>
-                <div className="h-10 bg-gray-200 rounded"></div>
-                <div className="h-10 bg-gray-200 rounded"></div>
+        <h2 className="text-base font-medium text-gray-600 mb-4">Collectors around your Area</h2>
+        <div className="flex flex-col w-full items-start gap-1.5">
+          {[...Array(4)].map((_, i) => (
+            <div key={`skeleton-${i}`} className="w-full bg-white rounded-xl border">
+              <div className="p-3">
+                <div className="flex flex-col items-end justify-center gap-2.5 w-full">
+                  <div className="flex items-center justify-center gap-3 w-full">
+                    <div className="flex items-center gap-[11px] w-[118px]">
+                      <div className="w-7 h-7 bg-gray-200 rounded-[17.5px] animate-pulse"></div>
+                      <div className="h-5 bg-gray-200 rounded w-24 animate-pulse"></div>
+                    </div>
+                    <div className="flex items-center gap-4 flex-1">
+                      <div className="flex items-center justify-between flex-1">
+                        <div className="inline-flex items-center gap-3">
+                          <div className="flex flex-col w-[140px] items-start gap-1">
+                            <div className="h-4 bg-gray-200 rounded w-32 animate-pulse"></div>
+                          </div>
+                        </div>
+                        <div className="h-4 bg-gray-200 rounded w-12 animate-pulse"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="w-full h-px bg-gray-200"></div>
+                  <div className="flex items-center gap-[50px] w-full">
+                    {[...Array(3)].map((_, j) => (
+                      <div
+                        key={j}
+                        className="inline-flex flex-col items-start justify-center gap-0.5"
+                      >
+                        <div className="h-3 bg-gray-200 rounded w-16 animate-pulse"></div>
+                        <div className="h-4 bg-gray-200 rounded w-20 animate-pulse"></div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     );
   }
@@ -59,49 +82,76 @@ export const CollectorsList = () => {
     <div className="px-4 py-4 bg-gray-50 min-h-screen">
       <h2 className="text-base font-medium text-gray-600 mb-4">Collectors around your Area</h2>
       
-      <div className="space-y-4">
+      <div className="flex flex-col w-full items-start gap-1.5">
         {collectors.map((collector) => (
           <Link 
             key={collector.id}
             href={`/collector/${collector.id.toString().replace('duplicate-', '').split('-')[0]}`}
-            className="block bg-white p-4 rounded-lg border border-gray-100 hover:shadow-sm transition-shadow"
+            className="w-full bg-white rounded-xl border hover:shadow-sm transition-shadow"
           >
-            <div className="flex">
-              {/* Avatar with colored background and initial */}
-              <div className="mr-4 flex-shrink-0">
-                <div className="w-12 h-12 bg-teal-100 rounded-full flex items-center justify-center">
-                  <span className="text-teal-500 font-semibold text-lg">
-                    {collector.name.charAt(0).toUpperCase()}
-                  </span>
-                </div>
-              </div>
-              
-              {/* Collector Info */}
-              <div className="flex-1">
-                <div className="flex justify-between items-start mb-1 border-b-1 border-gray-300">
-                  <h3 className="font-semibold text-gray-900 text-base">{collector.name}</h3>
-                  <p className="text-xs text-gray-500 mb-3">{collector.location}</p>
-                  <div className="flex items-center">
-                    <span className="text-sm font-medium text-gray-900 mr-1">{collector.rating}</span>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFC107" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
-                    </svg>
+            <div className="p-3">
+              <div className="flex flex-col items-end justify-center gap-2.5 w-full">
+                <div className="flex items-center justify-center gap-3 w-full">
+                  <div className="flex items-center gap-[11px] w-[118px]">
+                    <div className="w-7 h-7 bg-[#00a8843d] rounded-[17.5px] flex items-center justify-center">
+                      <span className="font-normal text-[#00a884] text-xl">
+                        {collector.name.charAt(0).toLowerCase()}
+                      </span>
+                    </div>
+
+                    <div className="font-medium text-grey-700 text-sm leading-5">
+                      {collector.name}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-4 flex-1">
+                    <div className="flex items-center justify-between flex-1">
+                      <div className="inline-flex items-center gap-3">
+                        <div className="flex flex-col w-[140px] items-start gap-1">
+                          <div className="font-normal text-grey-500 text-[10px] leading-4">
+                            {collector.location}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="bg-[#ffffffcc] px-1 py-0.5 h-auto rounded flex items-center gap-0.5 border border-gray-200">
+                        <span className="font-normal text-grey-700 text-[10px] leading-[10px]">
+                          {collector.rating}
+                        </span>
+                        <StarIcon className="w-2.5 h-[11px] text-yellow-400" />
+                      </div>
+                    </div>
                   </div>
                 </div>
-                
-                {/* Info Grid */}
-                <div className="grid grid-cols-3 gap-4">
-                  <div>
-                    <p className="text-xs text-gray-500 mb-1">Price range</p>
-                    <p className="text-sm font-medium text-gray-900">{collector.priceRange}</p>
+
+                <div className="w-full h-px bg-gray-200"></div>
+
+                <div className="flex items-center gap-[50px] w-full">
+                  <div className="inline-flex flex-col items-start justify-center gap-0.5">
+                    <div className="font-normal text-grey-500 text-[10px] leading-4 whitespace-nowrap">
+                      Price range
+                    </div>
+                    <div className="font-medium text-grey-700 text-[10px] leading-4 whitespace-nowrap">
+                      {collector.priceRange}
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-xs text-gray-500 mb-1">Working days</p>
-                    <p className="text-sm font-medium text-gray-900">{collector.workingDays}</p>
+
+                  <div className="inline-flex flex-col items-start justify-center gap-0.5">
+                    <div className="font-normal text-grey-500 text-[10px] leading-4 whitespace-nowrap">
+                      Working days
+                    </div>
+                    <div className="font-medium text-grey-700 text-[10px] leading-4 whitespace-nowrap">
+                      {collector.workingDays}
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-xs text-gray-500 mb-1">Waste type</p>
-                    <p className="text-sm font-medium text-gray-900">{collector.wasteType}</p>
+
+                  <div className="inline-flex flex-col items-start justify-center gap-0.5">
+                    <div className="font-normal text-grey-500 text-[10px] leading-4 whitespace-nowrap">
+                      Waste type
+                    </div>
+                    <div className="font-medium text-grey-700 text-[10px] leading-4 whitespace-nowrap">
+                      {collector.wasteType}
+                    </div>
                   </div>
                 </div>
               </div>

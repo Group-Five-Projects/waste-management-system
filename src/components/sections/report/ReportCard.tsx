@@ -2,20 +2,12 @@
 import React from 'react';
 import { MapPin } from 'lucide-react';
 import Image from 'next/image';
+import { Report } from '@/types/report';
 
-type Report = {
-  photo: string;
-  location: string;
-  workingDays: string;
-  description: string;
-  wasteType: string[];
-  status: 'accepted' | 'rejected' | 'pending' | string;
-};
-
-type ReportCardProps = {
+interface ReportCardProps {
   report: Report;
   onClick: (report: Report) => void;
-};
+}
 
 export const ReportCard: React.FC<ReportCardProps> = ({ report, onClick }) => {
   const getStatusColor = (status: string) => {
@@ -57,12 +49,11 @@ export const ReportCard: React.FC<ReportCardProps> = ({ report, onClick }) => {
             fill
             className="object-cover"
             onError={(e) => {
-              // Type assertion for TypeScript
               const target = e.target as HTMLImageElement;
               target.onerror = null;
               target.src = fallbackImage;
             }}
-            unoptimized={report.photo === fallbackImage} // Don't optimize the fallback SVG
+            unoptimized={report.photo === fallbackImage}
           />
         </div>
 
