@@ -1,8 +1,7 @@
-// components/sections/market/ListingForm.tsx
 'use client';
 
 import { useState } from 'react';
-import { ArrowLeft, Camera, Check } from 'lucide-react';
+import { ArrowLeft, Camera, Check, ChevronRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { createListing } from '@/lib/services/marketplace';
 
@@ -38,7 +37,6 @@ export function ListingForm() {
     { id: 'plastic', label: 'Plastic', icon: '🧴' },
     { id: 'organic', label: 'Organic', icon: '🌱' },
     { id: 'clothing', label: 'Clothing', icon: '👕' },
-    { id: 'equipment', label: 'Equipment', icon: '⚙️' }
   ];
 
   const locations = [
@@ -144,16 +142,16 @@ export function ListingForm() {
     return (
       <div className="fixed inset-0 bg-white z-50 flex items-center justify-center">
         <div className="text-center px-6">
-          <div className="w-20 h-20 bg-teal-500 rounded-full flex items-center justify-center mx-auto mb-4">
+          <div className="w-20 h-20 bg-[#00a884] rounded-full flex items-center justify-center mx-auto mb-4">
             <Check className="w-10 h-10 text-white" />
           </div>
           <h2 className="text-xl font-bold text-gray-800 mb-2">Successfully Uploaded!!</h2>
           <p className="text-gray-600 text-sm mb-6">
-            You will find your sales product in <span className="text-teal-500 font-medium">&quot;My sales</span> once verified by our system.
+            You will find your sales product in <span className="text-[#00a884] font-medium">&quot;My sales&quot;</span> once verified by our system.
           </p>
           <button 
             onClick={() => router.push('/market/my-sales')}
-            className="bg-teal-500 text-white px-8 py-2.5 rounded-lg font-medium"
+            className="bg-[#00a884] text-white px-8 py-2.5 rounded-lg font-medium"
           >
             Ok
           </button>
@@ -163,9 +161,9 @@ export function ListingForm() {
   }
 
   return (
-    <div className="mb-30 bg-white ">
+    <div className="min-h-screen bg-white flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b">
+      <div className="flex items-center justify-between p-4 border-b bg-white">
         <button onClick={handleBack} disabled={isSubmitting}>
           <ArrowLeft className="w-6 h-6 text-gray-600" />
         </button>
@@ -173,196 +171,213 @@ export function ListingForm() {
         <div></div>
       </div>
 
-      <div className="px-4 py-6">
-        {/* Step 1: Product Details */}
-        {currentStep === 1 && (
-          <div className="space-y-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Enter Product name
-              </label>
-              <input
-                type="text"
-                placeholder="Blender"
-                value={formData.name}
-                onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                className={`w-full px-4 py-3 bg-gray-50 border ${
-                  errors.name ? 'border-red-500' : 'border-gray-200'
-                } rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500`}
-              />
-              {errors.name && <p className="mt-1 text-sm text-red-500">{errors.name}</p>}
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-3">
-                Select Product category
-              </label>
-              <div className="space-y-3">
-                {categories.map((category) => (
-                  <button
-                    key={category.id}
-                    type="button"
-                    onClick={() => setFormData(prev => ({ ...prev, category: category.id }))}
-                    className={`w-full flex items-center justify-between p-4 rounded-lg border-2 ${
-                      formData.category === category.id
-                        ? 'border-teal-500 bg-teal-50'
-                        : errors.category ? 'border-red-200' : 'border-gray-200'
-                    }`}
-                  >
-                    <div className="flex items-center">
-                      <span className="text-lg mr-3">{category.icon}</span>
-                      <span className="font-medium">{category.label}</span>
-                    </div>
-                    {formData.category === category.id && (
-                      <div className="w-5 h-5 bg-teal-500 rounded-full flex items-center justify-center">
-                        <Check className="w-3 h-3 text-white" />
-                      </div>
-                    )}
-                  </button>
-                ))}
-              </div>
-              {errors.category && <p className="mt-1 text-sm text-red-500">{errors.category}</p>}
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="block text-sm font-medium text-gray-700">
-                  Enter Product price in xaf
+      {/* Main Content - Scrollable */}
+      <div className="flex-1 overflow-y-auto pb-5">
+        <div className="px-4 py-6">
+          {/* Step 1: Product Details */}
+          {currentStep === 1 && (
+            <div className="space-y-6">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Enter Product name
                 </label>
-                <label className="flex items-center">
-                  <input
-                    type="checkbox"
-                    checked={formData.isFree}
-                    onChange={(e) => setFormData(prev => ({ ...prev, isFree: e.target.checked }))}
-                    className="sr-only"
-                  />
-                  <div className={`w-4 h-4 rounded border-2 mr-2 ${
-                    formData.isFree ? 'bg-teal-500 border-teal-500' : 'border-gray-300'
-                  }`}>
-                    {formData.isFree && <Check className="w-3 h-3 text-white" />}
-                  </div>
-                  <span className="text-sm text-teal-500 font-medium">Mark as free</span>
-                </label>
-              </div>
-              <input
-                type="number"
-                placeholder="00"
-                disabled={formData.isFree}
-                value={formData.price}
-                onChange={(e) => setFormData(prev => ({ ...prev, price: e.target.value }))}
-                className={`w-full px-4 py-3 bg-gray-50 border ${
-                  errors.price ? 'border-red-500' : 'border-gray-200'
-                } rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 disabled:opacity-50`}
-              />
-              {errors.price && <p className="mt-1 text-sm text-red-500">{errors.price}</p>}
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Select Location
-              </label>
-              <select
-                value={formData.location}
-                onChange={(e) => setFormData(prev => ({ ...prev, location: e.target.value }))}
-                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
-              >
-                {locations.map(location => (
-                  <option key={location} value={location}>{location}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-        )}
-
-        {/* Step 2: Photo Upload */}
-        {currentStep === 2 && (
-          <div className="space-y-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-3">
-                Upload product Photo
-              </label>
-              <div className={`border-2 border-dashed ${
-                errors.image ? 'border-red-300' : 'border-gray-300'
-              } rounded-lg p-8 text-center`}>
-                {imagePreview ? (
-                  <div className="relative">
-                    <img src={imagePreview} alt="Preview" className="w-32 h-32 object-cover rounded-lg mx-auto" />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setImagePreview(null);
-                        setFormData(prev => ({ ...prev, image: null }));
-                      }}
-                      className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 rounded-full flex items-center justify-center text-white text-xs"
-                    >
-                      ×
-                    </button>
-                  </div>
-                ) : (
-                  <>
-                    <Camera className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-                    <p className="text-teal-500 font-medium mb-2">Take or upload the photo</p>
-                  </>
-                )}
                 <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageUpload}
-                  className="hidden"
-                  id="photo-upload"
+                  type="text"
+                  placeholder="Blender"
+                  value={formData.name}
+                  onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                  className={`w-full px-4 py-3 bg-gray-50 border ${
+                    errors.name ? 'border-red-500' : 'border-gray-200'
+                  } rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00a884]`}
                 />
-                <label
-                  htmlFor="photo-upload"
-                  className="cursor-pointer bg-teal-100 text-teal-600 px-4 py-2 rounded-lg text-sm font-medium"
-                >
-                  {imagePreview ? 'Change Photo' : 'Choose Photo'}
-                </label>
+                {errors.name && <p className="mt-1 text-sm text-red-500">{errors.name}</p>}
               </div>
-              {errors.image && <p className="mt-1 text-sm text-red-500">{errors.image}</p>}
-            </div>
-          </div>
-        )}
 
-        {/* Step 3: Description */}
-        {currentStep === 3 && (
-          <div className="space-y-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Describe Product <span className="text-gray-400">(optional)</span>
-              </label>
-              <textarea
-                placeholder="This product has been used for three years but still works perfectly..."
-                value={formData.description}
-                onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                rows={6}
-                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 resize-none"
-              />
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-3">
+                  Select Product category
+                </label>
+                <div className="space-y-3">
+                  {categories.map((category) => (
+                    <button
+                      key={category.id}
+                      type="button"
+                      onClick={() => setFormData(prev => ({ ...prev, category: category.id }))}
+                      className={`w-full flex items-center justify-between p-4 rounded-lg border-2 ${
+                        formData.category === category.id
+                          ? 'border-[#00a884] bg-[#00a88410]'
+                          : errors.category ? 'border-red-200' : 'border-gray-200'
+                      }`}
+                    >
+                      <div className="flex items-center">
+                        <span className="text-lg mr-3">{category.icon}</span>
+                        <span className="font-medium">{category.label}</span>
+                      </div>
+                      {formData.category === category.id && (
+                        <div className="w-5 h-5 bg-[#00a884] rounded-full flex items-center justify-center">
+                          <Check className="w-3 h-3 text-white" />
+                        </div>
+                      )}
+                    </button>
+                  ))}
+                </div>
+                {errors.category && <p className="mt-1 text-sm text-red-500">{errors.category}</p>}
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block text-sm font-medium text-gray-700">
+                    Enter Product price in xaf
+                  </label>
+                  <label className="flex items-center cursor-pointer">
+                    <div className="relative">
+                      <input
+                        type="checkbox"
+                        checked={formData.isFree}
+                        onChange={(e) => setFormData(prev => ({ ...prev, isFree: e.target.checked }))}
+                        className="sr-only"
+                      />
+                      <div className={`w-4 h-4 rounded border-2 mr-2 flex items-center justify-center ${
+                        formData.isFree ? 'bg-[#00a884] border-[#00a884]' : 'border-gray-300'
+                      }`}>
+                        {formData.isFree && <Check className="w-3 h-3 text-white" />}
+                      </div>
+                    </div>
+                    <span className="text-sm text-[#00a884] font-medium">Mark as free</span>
+                  </label>
+                </div>
+                <input
+                  type="number"
+                  placeholder="00"
+                  disabled={formData.isFree}
+                  value={formData.price}
+                  onChange={(e) => setFormData(prev => ({ ...prev, price: e.target.value }))}
+                  className={`w-full px-4 py-3 bg-gray-50 border ${
+                    errors.price ? 'border-red-500' : 'border-gray-200'
+                  } rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00a884] disabled:opacity-50`}
+                />
+                {errors.price && <p className="mt-1 text-sm text-red-500">{errors.price}</p>}
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Select Location
+                </label>
+                <select
+                  value={formData.location}
+                  onChange={(e) => setFormData(prev => ({ ...prev, location: e.target.value }))}
+                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00a884]"
+                >
+                  {locations.map(location => (
+                    <option key={location} value={location}>{location}</option>
+                  ))}
+                </select>
+              </div>
             </div>
-          </div>
-        )}
+          )}
+
+          {/* Step 2: Photo Upload */}
+          {currentStep === 2 && (
+            <div className="space-y-6">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-3">
+                  Upload product Photo
+                </label>
+                <div className={`border-2 border-dashed ${
+                  errors.image ? 'border-red-300' : 'border-gray-300'
+                } rounded-lg p-8 text-center`}>
+                  {imagePreview ? (
+                    <div className="relative inline-block">
+                      <img src={imagePreview} alt="Preview" className="w-32 h-32 object-cover rounded-lg mx-auto" />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setImagePreview(null);
+                          setFormData(prev => ({ ...prev, image: null }));
+                        }}
+                        className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 rounded-full flex items-center justify-center text-white text-xs"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <Camera className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+                      <p className="text-[#00a884] font-medium mb-2">Take or upload the photo</p>
+                    </>
+                  )}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    className="hidden"
+                    id="photo-upload"
+                  />
+                  <label
+                    htmlFor="photo-upload"
+                    className="cursor-pointer bg-[#00a88420] text-[#00a884] px-4 py-2 rounded-lg text-sm font-medium inline-block mt-2"
+                  >
+                    {imagePreview ? 'Change Photo' : 'Choose Photo'}
+                  </label>
+                </div>
+                {errors.image && <p className="mt-1 text-sm text-red-500">{errors.image}</p>}
+              </div>
+            </div>
+          )}
+
+          {/* Step 3: Description */}
+          {currentStep === 3 && (
+            <div className="space-y-6">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Describe Product <span className="text-gray-400">(optional)</span>
+                </label>
+                <textarea
+                  placeholder="This product has been here for three years but still works perfectly..."
+                  value={formData.description}
+                  onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+                  rows={6}
+                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00a884] resize-none"
+                />
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Next Button */}
-      <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t">
-        <button
-          onClick={handleNext}
-          disabled={isSubmitting}
-          className="w- bg-teal-500 text-white py-3 rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {isSubmitting ? 'Processing...' : currentStep === 3 ? 'Upload to Market' : 'Next'}
-        </button>
-      </div>
+      {/* Fixed Bottom Section */}
+      <div className="bg-white border-t mb-32">
+        {/* Next Button */}
+        <div className="px-4 pt-4 pb-2">
+          <button
+            onClick={handleNext}
+            disabled={isSubmitting}
+            className="w-full bg-[#00a884] text-white py-3 rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+          >
+            {isSubmitting ? (
+              'Processing...'
+            ) : currentStep === 3 ? (
+              'Upload to Market'
+            ) : (
+              <>
+                Next
+                <ChevronRight className="w-4 h-4 ml-1" />
+              </>
+            )}
+          </button>
+        </div>
 
-      {/* Step Indicator */}
-      <div className="fixed bottom-20 left-1/2 transform -translate-x-1/2 flex space-x-2">
-        {[1, 2, 3].map((step) => (
-          <div
-            key={step}
-            className={`w-2 h-2 rounded-full ${
-              step <= currentStep ? 'bg-teal-500' : 'bg-gray-300'
-            }`}
-          />
-        ))}
+        {/* Step Indicator */}
+        <div className="flex justify-center space-x-2 pb-4">
+          {[1, 2, 3].map((step) => (
+            <div
+              key={step}
+              className={`w-2 h-2 rounded-full ${
+                step <= currentStep ? 'bg-[#00a884]' : 'bg-gray-300'
+              }`}
+            />
+          ))}
+        </div>
       </div>
     </div>
   );
