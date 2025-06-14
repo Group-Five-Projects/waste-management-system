@@ -4,7 +4,7 @@ import { HeroSection } from '@/components/sections/home/HeroSection';
 import { MarketPreview } from '@/components/sections/home/MarketPreview';
 import { NearbyCollectors } from '@/components/sections/home/NearbyCollectors';
 import { WasteEducation } from '@/components/sections/home/WasteEducation';
-import { MapPin } from 'lucide-react';
+//import { MapPin } from 'lucide-react';
 import { useAuth } from '@/lib/contexts/AuthContext';
 
 export default function Home() {

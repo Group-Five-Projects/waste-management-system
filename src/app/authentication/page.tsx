@@ -32,7 +32,7 @@ type RegistrationData = NavigationData;
 function AuthenticationApp() {
   const [currentScreen, setCurrentScreen] = useState<string>('login');
   const [registrationData, setRegistrationData] = useState<RegistrationData>({});
-  const router = useRouter();
+  
 
   const navigateTo: NavigateFunction = (screen, data = {}) => {
     setRegistrationData((prevData) => ({ ...prevData, ...data }));
@@ -86,7 +86,7 @@ function Login({ navigateTo }: LoginProps) {
       }
       await login(email, password);
       router.push('/');
-    } catch (err) {
+    } catch (_) {
       setError('Invalid email or password');
     }
   };
@@ -173,7 +173,7 @@ function Register({ navigateTo }: RegisterProps) {
         // For residents, register directly with basic info
         await register(userData);
         navigateTo('success');
-      } catch (err) {
+      } catch (_) {
         setError('Registration failed. Please try again.');
       }
     } else {
@@ -333,7 +333,7 @@ function TrashCollectorDetails({
       await register(completeUserData);
       navigateTo('success');
       router.push('/');
-    } catch (err) {
+    } catch (_) {
       setError('Registration failed. Please try again.');
     }
   };

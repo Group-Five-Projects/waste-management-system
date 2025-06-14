@@ -3,18 +3,21 @@
 import Link from 'next/link';
 import React, { useState } from 'react';
 import { ArrowLeft, SearchIcon, ListFilterIcon } from 'lucide-react';
+import { useAuth } from '@/lib/contexts/AuthContext';
 
 export const SearchHeader = () => {
   const [searchQuery, setSearchQuery] = useState('');
+  const { user } = useAuth();
 
   return (
     <div className="px-4 py-4 bg-white">
       {/* Header with back arrow */}
-      <div className="flex items-center mb-6">
-        <Link className="mr-3" href="/">
+      <div className="flex items-center justify-between mb-6">
+      <div className='flex items-center'>  <Link className="mr-3" href="/">
           <ArrowLeft/>
         </Link>
-        <h1 className="text-xl font-semibold text-gray-900">Find Collector</h1>
+        <h1 className="text-xl font-semibold text-gray-900">Find Collector</h1></div>
+        <span>{user?.name}</span>
       </div>
       
       {/* Search Input */}
