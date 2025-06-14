@@ -18,7 +18,7 @@ export default function CollectorProfilePage({ params }: Props) {
 // Optional: If you need to generate dynamic metadata
 export async function generateMetadata(
   { params }: Props,
-  parent: ResolvingMetadata
+ // parent: ResolvingMetadata
 ): Promise<Metadata> {
   return {
     title: `Collector ${params.id} Profile`,
