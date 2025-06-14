@@ -6,6 +6,8 @@ import BottomNav from "@/components/layout/BottomNav/page";
 import { ReportsProvider } from "@/lib/contexts/ReportContext";
 import { CollectorProvider } from "@/lib/contexts/CollectorContext";
 import { MarketplaceProvider } from "@/lib/contexts/MarketPlaceContext";
+import { AuthProvider } from "@/lib/contexts/AuthContext";
+import { AuthModal } from "@/components/AuthModal";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -53,15 +55,21 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${poppins.variable} ${geistSans.variable}`}>
       <body className={`${poppins.className} antialiased`}>
-        <CollectorProvider>
+       <AuthProvider>
+
+       <CollectorProvider>
         <MarketplaceProvider>
         <ReportsProvider>
         {children}
+        <AuthModal />
+
         <BottomNav />
         </ReportsProvider>
         </MarketplaceProvider>
         </CollectorProvider>
        
+        </AuthProvider> 
+        
       </body>
     </html>
   );

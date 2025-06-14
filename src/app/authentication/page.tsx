@@ -1,14 +1,16 @@
+// app/authentication/page.tsx
 'use client';
 
 import React, { useState } from 'react';
 import Image from 'next/image';
+import { useAuth } from '@/lib/contexts/AuthContext';
+import { useRouter } from 'next/navigation';
 
-// Type definitions
 interface NavigationData {
   name?: string;
   email?: string;
   password?: string;
-  accountType?: string;
+  accountType?: 'Resident' | 'Trash Collector';
   location?: string;
   priceRate?: {
     highest: string;
@@ -27,23 +29,16 @@ interface NavigateFunction {
 
 type RegistrationData = NavigationData;
 
-// Main App component
 function AuthenticationApp() {
-  // State to manage the current screen
   const [currentScreen, setCurrentScreen] = useState<string>('login');
-  // State to store user registration data temporarily
   const [registrationData, setRegistrationData] = useState<RegistrationData>({});
+  const router = useRouter();
 
-  // Function to navigate between screens
-  const navigateTo: NavigateFunction = (
-    screen: string,
-    data: NavigationData = {}
-  ) => {
+  const navigateTo: NavigateFunction = (screen, data = {}) => {
     setRegistrationData((prevData) => ({ ...prevData, ...data }));
     setCurrentScreen(screen);
   };
 
-  // Render the appropriate screen based on currentScreen state
   const renderScreen = () => {
     switch (currentScreen) {
       case 'login':
@@ -58,63 +53,76 @@ function AuthenticationApp() {
           />
         );
       case 'success':
-        return <Success navigateTo={navigateTo} />;
+        return <Success />;
       default:
         return <Login navigateTo={navigateTo} />;
     }
   };
 
   return (
-    // Ensure the main container allows for scrolling if content overflows
     <div className="min-h-screen bg-gray-100 flex flex-col items-center p-4 font-sans overflow-y-auto">
       {renderScreen()}
     </div>
   );
 }
 
-// Login Screen Component
+// Login Component
 interface LoginProps {
   navigateTo: NavigateFunction;
 }
 
 function Login({ navigateTo }: LoginProps) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const { login } = useAuth();
+  const router = useRouter();
+
+  const handleLogin = async () => {
+    try {
+      if (!email || !password) {
+        setError('Please fill in all fields');
+        return;
+      }
+      await login(email, password);
+      router.push('/');
+    } catch (err) {
+      setError('Invalid email or password');
+    }
+  };
+
   return (
     <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md my-auto">
       <h2 className="text-3xl font-bold mb-6 text-center text-gray-800">
         Sign In
       </h2>
+      {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
       <div className="mb-4">
-        <label
-          htmlFor="email"
-          className="block text-gray-700 text-sm font-semibold mb-2"
-        >
+        <label className="block text-gray-700 text-sm font-semibold mb-2">
           Email
         </label>
         <input
           type="email"
-          id="email"
           className="shadow appearance-none border rounded-xl w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-emerald-500"
           placeholder="john.luck@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
         />
       </div>
       <div className="mb-6">
-        <label
-          htmlFor="password"
-          className="block text-gray-700 text-sm font-semibold mb-2"
-        >
+        <label className="block text-gray-700 text-sm font-semibold mb-2">
           Password
         </label>
         <input
           type="password"
-          id="password"
           className="shadow appearance-none border rounded-xl w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-emerald-500"
           placeholder="••••••••"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
         />
       </div>
       <button
-        onClick={() => {
-          /* Simulate login, not implemented for this flow */
-        }}
+        onClick={handleLogin}
         className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-4 rounded-xl focus:outline-none focus:shadow-outline transition duration-200"
       >
         Sign In
@@ -132,61 +140,60 @@ function Login({ navigateTo }: LoginProps) {
   );
 }
 
-// Register Screen Component
+// Register Component
 interface RegisterProps {
   navigateTo: NavigateFunction;
 }
 
 function Register({ navigateTo }: RegisterProps) {
-  const [accountType, setAccountType] = useState<string>('Resident');
-  const [name, setName] = useState<string>('');
-  const [email, setEmail] = useState<string>('');
-  const [password, setPassword] = useState<string>('');
+  const [accountType, setAccountType] = useState<'Resident' | 'Trash Collector'>(
+    'Resident'
+  );
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const { register } = useAuth();
 
-  const handleRegister = () => {
-    // Basic validation
+  const handleRegister = async () => {
     if (!name || !email || !password) {
-      console.log('Please fill in all fields.');
+      setError('Please fill in all fields');
       return;
     }
 
     const userData = {
       name,
       email,
+      password,
       accountType,
     };
 
-    console.log('Simulating user registration:', userData);
-
     if (accountType === 'Resident') {
-      navigateTo('success');
+      try {
+        // For residents, register directly with basic info
+        await register(userData);
+        navigateTo('success');
+      } catch (err) {
+        setError('Registration failed. Please try again.');
+      }
     } else {
-      // Trash Collector
-      navigateTo('trashCollectorDetails', {
-        name,
-        email,
-        password,
-        accountType,
-      });
+      // For trash collectors, go to additional details screen
+      navigateTo('trashCollectorDetails', userData);
     }
   };
 
   return (
-    // Added my-auto to center vertically if content is short, and ensure scrolling if long
     <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md my-auto">
       <h2 className="text-3xl font-bold mb-6 text-center text-gray-800">
         Register
       </h2>
+      {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
       <div className="mb-4">
-        <label
-          htmlFor="name"
-          className="block text-gray-700 text-sm font-semibold mb-2"
-        >
+        <label className="block text-gray-700 text-sm font-semibold mb-2">
           Name
         </label>
         <input
           type="text"
-          id="name"
           className="shadow appearance-none border rounded-xl w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-emerald-500"
           placeholder="Johnluck"
           value={name}
@@ -194,15 +201,11 @@ function Register({ navigateTo }: RegisterProps) {
         />
       </div>
       <div className="mb-4">
-        <label
-          htmlFor="email"
-          className="block text-gray-700 text-sm font-semibold mb-2"
-        >
+        <label className="block text-gray-700 text-sm font-semibold mb-2">
           Email
         </label>
         <input
           type="email"
-          id="email"
           className="shadow appearance-none border rounded-xl w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-emerald-500"
           placeholder="john.luck@example.com"
           value={email}
@@ -210,15 +213,11 @@ function Register({ navigateTo }: RegisterProps) {
         />
       </div>
       <div className="mb-4">
-        <label
-          htmlFor="password"
-          className="block text-gray-700 text-sm font-semibold mb-2"
-        >
+        <label className="block text-gray-700 text-sm font-semibold mb-2">
           Password
         </label>
         <input
           type="password"
-          id="password"
           className="shadow appearance-none border rounded-xl w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-emerald-500"
           placeholder="••••••••"
           value={password}
@@ -226,21 +225,19 @@ function Register({ navigateTo }: RegisterProps) {
         />
       </div>
       <div className="mb-6">
-        <label
-          htmlFor="accountType"
-          className="block text-gray-700 text-sm font-semibold mb-2"
-        >
+        <label className="block text-gray-700 text-sm font-semibold mb-2">
           Account type
         </label>
         <div className="relative">
           <select
-            id="accountType"
             className="block appearance-none w-full bg-white border border-gray-300 text-gray-700 py-3 px-4 pr-8 rounded-xl leading-tight focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
             value={accountType}
-            onChange={(e) => setAccountType(e.target.value)}
+            onChange={(e) =>
+              setAccountType(e.target.value as 'Resident' | 'Trash Collector')
+            }
           >
-            <option>Resident</option>
-            <option>Trash Collector</option>
+            <option value="Resident">Resident</option>
+            <option value="Trash Collector">Trash Collector</option>
           </select>
           <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
             <svg
@@ -272,7 +269,7 @@ function Register({ navigateTo }: RegisterProps) {
   );
 }
 
-// Trash Collector Details Screen Component
+// Trash Collector Details Component
 interface TrashCollectorDetailsProps {
   navigateTo: NavigateFunction;
   registrationData: RegistrationData;
@@ -282,33 +279,44 @@ function TrashCollectorDetails({
   navigateTo,
   registrationData,
 }: TrashCollectorDetailsProps) {
-  const [location, setLocation] = useState<string>('Kitchen corners, Malingo');
-  const [priceRateHighest, setPriceRateHighest] = useState<string>('');
-  const [priceRateLowest, setPriceRateLowest] = useState<string>('');
-  const [workingHoursStart, setWorkingHoursStart] = useState<string>('');
-  const [workingHoursEnd, setWorkingHoursEnd] = useState<string>('');
-  const [wasteType, setWasteType] = useState<string>('Electronics');
+  const [location, setLocation] = useState('Kitchen corners, Malingo');
+  const [priceRateHighest, setPriceRateHighest] = useState('');
+  const [priceRateLowest, setPriceRateLowest] = useState('');
+  const [workingHoursStart, setWorkingHoursStart] = useState('');
+  const [workingHoursEnd, setWorkingHoursEnd] = useState('');
+  const [wasteType, setWasteType] = useState('Electronics');
+  const [error, setError] = useState('');
+  const { register } = useAuth();
+  const router = useRouter();
 
-  const handleWasteTypeChange = (type: string) => {
-    setWasteType(type);
-  };
-
-  const handleFinalRegister = () => {
-    // Basic validation for trash collector details
+  const handleFinalRegister = async () => {
     if (
       !location ||
       !priceRateHighest ||
       !priceRateLowest ||
       !workingHoursStart ||
-      !workingHoursEnd ||
-      !wasteType
+      !workingHoursEnd
     ) {
-      console.log('Please fill in all trash collector details.');
+      setError('Please fill in all fields');
       return;
     }
 
-    const trashCollectorData = {
-      ...registrationData,
+    // Ensure all required fields are present
+    if (
+      !registrationData.name ||
+      !registrationData.email ||
+      !registrationData.password ||
+      !registrationData.accountType
+    ) {
+      setError('Missing registration data. Please start over.');
+      return;
+    }
+
+    const completeUserData = {
+      name: registrationData.name,
+      email: registrationData.email,
+      password: registrationData.password,
+      accountType: registrationData.accountType,
       location,
       priceRate: {
         highest: priceRateHighest,
@@ -321,12 +329,16 @@ function TrashCollectorDetails({
       wasteType,
     };
 
-    console.log('Simulating trash collector registration:', trashCollectorData);
-    navigateTo('success');
+    try {
+      await register(completeUserData);
+      navigateTo('success');
+      router.push('/');
+    } catch (err) {
+      setError('Registration failed. Please try again.');
+    }
   };
 
   return (
-    // Ensured container explicitly allows for scrolling if content is long
     <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md my-auto flex flex-col overflow-y-auto max-h-[90vh]">
       <div className="flex items-center mb-6">
         <button
@@ -352,11 +364,9 @@ function TrashCollectorDetails({
           Continue Registration
         </h2>
       </div>
+      {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
       <div className="mb-4">
-        <label
-          htmlFor="location"
-          className="block text-gray-700 text-sm font-semibold mb-2"
-        >
+        <label className="block text-gray-700 text-sm font-semibold mb-2">
           Location
         </label>
         <p className="text-gray-600 text-xs mt-1">
@@ -367,13 +377,11 @@ function TrashCollectorDetails({
         <div className="relative">
           <input
             type="text"
-            id="location"
             className="shadow appearance-none border border-gray-300 rounded-xl w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-emerald-500 pr-10"
             placeholder="Kitchen corners, Malingo"
             value={location}
             onChange={(e) => setLocation(e.target.value)}
           />
-          {/* Edit icon for location */}
           <div className="absolute inset-y-0 right-0 flex items-center px-3 text-gray-700">
             <svg
               className="w-5 h-5"
@@ -453,7 +461,6 @@ function TrashCollectorDetails({
         <p className="text-gray-600 text-xs mb-2">
           Select the type of waste you collect
         </p>
-        {/* Updated waste type options with icons and correct styling for radio buttons */}
         {[
           { type: 'Electronics', icon: '🔋' },
           { type: 'Plastic', icon: '🧴' },
@@ -464,17 +471,16 @@ function TrashCollectorDetails({
               type="radio"
               id={`waste-${item.type}`}
               name="wasteType"
-              className="hidden" // Hide default radio button
+              className="hidden"
               checked={wasteType === item.type}
-              onChange={() => handleWasteTypeChange(item.type)}
+              onChange={() => setWasteType(item.type)}
             />
             <label
               htmlFor={`waste-${item.type}`}
               className="flex items-center cursor-pointer w-full py-2 px-3 rounded-xl border border-gray-200 hover:bg-gray-50 transition duration-150 ease-in-out"
             >
-              <span className="text-2xl mr-3">{item.icon}</span> {/* Icon */}
+              <span className="text-2xl mr-3">{item.icon}</span>
               <span className="text-gray-700 flex-grow">{item.type}</span>
-              {/* Custom radio button visual with green fill when selected */}
               <div
                 className={`w-5 h-5 rounded-full border-2 flex items-center justify-center
                 ${
@@ -484,7 +490,7 @@ function TrashCollectorDetails({
                 }`}
               >
                 {wasteType === item.type && (
-                  <div className="w-2.5 h-2.5 rounded-full bg-white"></div> // Smaller white circle for selected state
+                  <div className="w-2.5 h-2.5 rounded-full bg-white"></div>
                 )}
               </div>
             </label>
@@ -502,12 +508,10 @@ function TrashCollectorDetails({
   );
 }
 
-// Success Screen Component
-interface SuccessProps {
-  navigateTo: NavigateFunction;
-}
+// Success Component
+function Success() {
+  const router = useRouter();
 
-function Success({ navigateTo }: SuccessProps) {
   return (
     <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md text-center my-auto">
       <div className="mb-6 flex justify-center">
@@ -525,7 +529,7 @@ function Success({ navigateTo }: SuccessProps) {
         Congratulations! You have been successfully registered.
       </p>
       <button
-        onClick={() => navigateTo('login')}
+        onClick={() => router.push('/')}
         className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-4 rounded-xl focus:outline-none focus:shadow-outline transition duration-200"
       >
         Continue

@@ -1,68 +1,122 @@
-// lib/contexts/AuthContext.tsx
+// context/AuthContext.tsx
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
 
 interface User {
-  id: string;
   name: string;
   email: string;
-  accountType: string;
+  accountType: 'Resident' | 'Trash Collector';
+  location?: string;
+  priceRate?: {
+    highest: string;
+    lowest: string;
+  };
+  workingHours?: {
+    start: string;
+    end: string;
+  };
+  wasteType?: string;
 }
 
 interface AuthContextType {
   user: User | null;
-  isAuthenticated: boolean;
-  isLoading: boolean;
-  login: (token: string, userData: User) => void;
+  login: (email: string, password: string) => Promise<void>;
+  register: (userData: User & { password: string }) => Promise<void>;
   logout: () => void;
+  isAuthenticated: boolean;
+  loading: boolean;
+  showAuthModal: boolean;
+  setShowAuthModal: (show: boolean) => void;
+  requestedRoute: string | null;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
-  children,
-}) => {
+export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [requestedRoute, setRequestedRoute] = useState<string | null>(null);
+  const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
-    // Check if user is logged in on app start
-    const token = localStorage.getItem('access_token');
-    const userData = localStorage.getItem('user_data');
-
-    if (token && userData) {
+    const loadUser = () => {
       try {
-        setUser(JSON.parse(userData));
+        const storedUser = localStorage.getItem('user');
+        if (storedUser) {
+          setUser(JSON.parse(storedUser));
+        }
       } catch (error) {
-        console.error('Error parsing user data:', error);
-        localStorage.removeItem('access_token');
-        localStorage.removeItem('user_data');
+        console.error('Failed to parse user data', error);
+      } finally {
+        setLoading(false);
       }
-    }
-    setIsLoading(false);
+    };
+
+    loadUser();
   }, []);
 
-  const login = (token: string, userData: User) => {
-    localStorage.setItem('access_token', token);
-    localStorage.setItem('user_data', JSON.stringify(userData));
-    setUser(userData);
+  useEffect(() => {
+    const protectedRoutes = ['/report', '/collector', '/market'];
+    if (!loading && !user && pathname && protectedRoutes.some(route => pathname.startsWith(route))) {
+      setRequestedRoute(pathname);
+      setShowAuthModal(true);
+    }
+  }, [user, loading, pathname]);
+
+  const login = async (email: string) => {
+    // In a real app, you would verify credentials with your backend
+    const mockUser = {
+      name: 'John Doe',
+      email,
+      accountType: 'Resident' as const,
+    };
+    
+    localStorage.setItem('user', JSON.stringify(mockUser));
+    setUser(mockUser);
+    setShowAuthModal(false);
+    
+    if (requestedRoute) {
+      router.push(requestedRoute);
+      setRequestedRoute(null);
+    }
+  };
+
+  const register = async (userData: User & { password: string }) => {
+    // In a real app, you would send this to your backend
+     const {...user } = userData;
+    
+    localStorage.setItem('user', JSON.stringify(user));
+    setUser(user);
+    setShowAuthModal(false);
+    
+    if (requestedRoute) {
+      router.push(requestedRoute);
+      setRequestedRoute(null);
+    }
   };
 
   const logout = () => {
-    localStorage.removeItem('access_token');
-    localStorage.removeItem('user_data');
+    localStorage.removeItem('user');
     setUser(null);
+    router.push('/');
   };
 
   return (
     <AuthContext.Provider
       value={{
         user,
-        isAuthenticated: !!user,
-        isLoading,
         login,
+        register,
         logout,
+        isAuthenticated: !!user,
+        loading,
+        showAuthModal,
+        setShowAuthModal,
+        requestedRoute
       }}
     >
       {children}

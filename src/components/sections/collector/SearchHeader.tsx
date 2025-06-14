@@ -1,7 +1,9 @@
+// components/sections/collector/SearchHeader.tsx
 'use client';
 import Link from 'next/link';
 import React, { useState } from 'react';
 import { ArrowLeft, SearchIcon, ListFilterIcon } from 'lucide-react';
+
 export const SearchHeader = () => {
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -10,15 +12,15 @@ export const SearchHeader = () => {
       {/* Header with back arrow */}
       <div className="flex items-center mb-6">
         <Link className="mr-3" href="/">
-         <ArrowLeft/>
+          <ArrowLeft/>
         </Link>
         <h1 className="text-xl font-semibold text-gray-900">Find Collector</h1>
       </div>
       
       {/* Search Input */}
       <div className="relative mb-4">
-      <div className="absolute left-2   top-1/2 transform -translate-y-1/2">
-        <SearchIcon className='w-5 h-5 text-gray-400'/>
+        <div className="absolute left-2 top-1/2 transform -translate-y-1/2">
+          <SearchIcon className='w-5 h-5 text-gray-400'/>
         </div>
         <input
           type="text"
@@ -28,7 +30,7 @@ export const SearchHeader = () => {
           onChange={(e) => setSearchQuery(e.target.value)}
         />
         <div className="absolute right-4 top-1/2 transform -translate-y-1/2">
-        <ListFilterIcon className='text-teal-500'/>
+          <ListFilterIcon className='text-teal-500'/>
         </div>
       </div>
     </div>
