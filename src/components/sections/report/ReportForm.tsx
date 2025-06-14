@@ -106,16 +106,16 @@ export default function ReportForm({ step: propStep, setStep: propSetStep }: Rep
     setShowNetworkError(false);
   };
 
-  const resetForm = () => {
-    setStep(1);
-    setWasteType([]);
-    setSeverity(null);
-    setDescription('');
-    setShowIdentity(false);
-    setShowSuccess(false);
-    setShowNetworkError(false);
-    setImagePreview(null);
-  };
+  // const resetForm = () => {
+  //   setStep(1);
+  //   setWasteType([]);
+  //   setSeverity(null);
+  //   setDescription('');
+  //   setShowIdentity(false);
+  //   setShowSuccess(false);
+  //   setShowNetworkError(false);
+  //   setImagePreview(null);
+  // };
 
   const handleLocationChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setLocation(e.target.value);
