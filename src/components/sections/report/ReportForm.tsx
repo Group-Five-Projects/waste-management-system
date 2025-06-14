@@ -1,8 +1,12 @@
+// components/sections/report/ReportForm.tsx
+'use client';
+
 import React, { useState, useRef } from 'react';
 import { Camera, Edit3, CheckCircle, WifiOff, ArrowLeft, ChevronRight } from 'lucide-react';
-import router from 'next/router';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useReports } from '@/lib/contexts/ReportContext';
 
 interface ReportFormProps {
   step?: number;
@@ -10,6 +14,9 @@ interface ReportFormProps {
 }
 
 export default function ReportForm({ step: propStep, setStep: propSetStep }: ReportFormProps = {}) {
+  const router = useRouter();
+  const { addReport } = useReports();
+  
   const [internalStep, setInternalStep] = useState(1);
   const [location, setLocation] = useState('Kitchen corners, Malingo');
   const [wasteType, setWasteType] = useState<string[]>([]);
@@ -41,7 +48,6 @@ export default function ReportForm({ step: propStep, setStep: propSetStep }: Rep
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      // Create a preview URL for the image
       const reader = new FileReader();
       reader.onload = () => {
         setImagePreview(reader.result as string);
@@ -62,13 +68,42 @@ export default function ReportForm({ step: propStep, setStep: propSetStep }: Rep
     );
   };
 
+  const handleGoBack = () => {
+    if (step > 1) {
+      setStep((step - 1) as 1 | 2 | 3 | 4);
+    } else {
+      router.back();
+    }
+  };
+
+  const handleNextStep = () => {
+    setStep((step + 1) as 1 | 2 | 3 | 4);
+  };
+
   const handleSubmit = () => {
     const hasNetwork = Math.random() > 0.3;
     if (hasNetwork) {
+      addReport({
+        photo: imagePreview || '/images/hero.jpg',
+        location,
+        workingDays: 'Mon, Wed, Fri',
+        description,
+        wasteType: wasteType.length > 0 ? wasteType : ['Mixed'],
+        status: 'pending',
+      });
       setShowSuccess(true);
     } else {
       setShowNetworkError(true);
     }
+  };
+
+  const handleSuccessClose = () => {
+    setShowSuccess(false);
+    router.push('/report');
+  };
+
+  const handleNetworkErrorClose = () => {
+    setShowNetworkError(false);
   };
 
   const resetForm = () => {
@@ -82,17 +117,36 @@ export default function ReportForm({ step: propStep, setStep: propSetStep }: Rep
     setImagePreview(null);
   };
 
+  const handleLocationChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setLocation(e.target.value);
+  };
+
+  const handleDescriptionChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setDescription(e.target.value);
+  };
+
+  const handleSeverityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const index = parseInt(e.target.value, 10);
+    setSeverity(severityLevels[index].name);
+  };
+
+  const toggleIdentity = () => {
+    setShowIdentity(!showIdentity);
+  };
+
   const Header = () => (
     <div className="flex items-center justify-between mb-8 px-4 pt-5">
-      <Link href='/report'
-        onClick={() => step > 1 ? setStep((step - 1) as 1 | 2 | 3 | 4) : undefined}
+      <button
+        onClick={handleGoBack}
         className="flex items-center space-x-2 text-gray-700"
       >
-        <ArrowLeft className="w-5 h-5" onClick={() => router.back()} />
+        <ArrowLeft className="w-5 h-5" />
         <span className="font-semibold text-lg">Create report</span>
-      </Link>
+      </button>
       <div className="flex items-center space-x-4">
-        <span className="text-teal-500 text-sm font-semibold">View reports</span>
+        <Link href="/report" className="text-teal-500 text-sm font-semibold">
+          View reports
+        </Link>
       </div>
     </div>
   );
@@ -114,7 +168,7 @@ export default function ReportForm({ step: propStep, setStep: propSetStep }: Rep
     step < 4 && (
       <div className="flex justify-end mt-3">
         <button
-          onClick={() => setStep((step + 1) as 1 | 2 | 3 | 4)}
+          onClick={handleNextStep}
           className="w-12 h-12 bg-teal-500 rounded-full flex items-center justify-center shadow-lg hover:bg-teal-600 transition-colors"
         >
           <ChevronRight className="w-6 h-6 text-white" />
@@ -183,7 +237,7 @@ export default function ReportForm({ step: propStep, setStep: propSetStep }: Rep
                 <input
                   type="text"
                   value={location}
-                  onChange={(e) => setLocation(e.target.value)}
+                  onChange={handleLocationChange}
                   className="w-full p-4 pr-12 border border-gray-300 rounded-xl text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                 />
                 <Edit3 className="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -202,7 +256,7 @@ export default function ReportForm({ step: propStep, setStep: propSetStep }: Rep
               </p>
               <textarea
                 value={description}
-                onChange={(e) => setDescription(e.target.value)}
+                onChange={handleDescriptionChange}
                 className="w-full p-4 border border-gray-300 rounded-xl h-32 text-sm resize-none bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                 placeholder="This dump has been here for three years now we suffer and no collector has passed by worst is that its beside a primary school where kids can get contaminated"
               />
@@ -259,10 +313,7 @@ export default function ReportForm({ step: propStep, setStep: propSetStep }: Rep
                   max="3"
                   step="1"
                   value={severity ? severityLevels.findIndex(l => l.name === severity) : -1}
-                  onChange={(e) => {
-                    const index = parseInt(e.target.value, 10);
-                    setSeverity(severityLevels[index].name);
-                  }}
+                  onChange={handleSeverityChange}
                   className="w-full h-6 bg-gradient-to-r from-green-500 via-yellow-500 red-500 to-gray-800 rounded-full appearance-none cursor-pointer"
                   style={{
                     background: `linear-gradient(to right, #10b981, #f59e0b, #ef4444, #1f2937)`,
@@ -274,6 +325,13 @@ export default function ReportForm({ step: propStep, setStep: propSetStep }: Rep
                   ))}
                 </div>
               </div>
+
+              {severity && (
+                <div className="text-center">
+                  <p className="text-sm text-gray-600">Selected severity:</p>
+                  <p className="text-lg font-medium text-gray-900">{severity}</p>
+                </div>
+              )}
             </div>
           </div>
         );
@@ -288,7 +346,7 @@ export default function ReportForm({ step: propStep, setStep: propSetStep }: Rep
               </p>
               <textarea
                 value={description}
-                onChange={(e) => setDescription(e.target.value)}
+                onChange={handleDescriptionChange}
                 className="w-full p-4 border border-gray-300 rounded-xl h-32 text-sm resize-none bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                 placeholder="This dump has been here for three years now we suffer and no collector has passed by worst is that its beside a primary school where kids can get contaminated"
               />
@@ -298,7 +356,7 @@ export default function ReportForm({ step: propStep, setStep: propSetStep }: Rep
               <div className="flex items-center justify-between">
                 <span className="text-base font-medium text-gray-900">Show identity in report</span>
                 <button
-                  onClick={() => setShowIdentity(!showIdentity)}
+                  onClick={toggleIdentity}
                   className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 ${
                     showIdentity ? 'bg-teal-500' : 'bg-gray-200'
                   }`}
@@ -331,8 +389,8 @@ export default function ReportForm({ step: propStep, setStep: propSetStep }: Rep
 
   if (showSuccess) {
     return (
-      <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
-        <div className="bg-white rounded-xl shadow-lg p-8 max-w-sm w-full">
+      <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+        <div className="bg-white rounded-xl shadow-lg p-8 max-w-sm w-full mx-4">
           <div className="flex flex-col items-center justify-center py-4 space-y-4">
             <div className="relative">
               <div className="w-24 h-24 bg-teal-500 rounded-full flex items-center justify-center">
@@ -347,7 +405,7 @@ export default function ReportForm({ step: propStep, setStep: propSetStep }: Rep
             </div>
 
             <button
-              onClick={resetForm}
+              onClick={handleSuccessClose}
               className="w-full py-3 bg-teal-500 text-white rounded-xl font-medium text-base hover:bg-teal-600 transition-colors shadow-md"
             >
               Done
@@ -360,8 +418,8 @@ export default function ReportForm({ step: propStep, setStep: propSetStep }: Rep
 
   if (showNetworkError) {
     return (
-      <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
-        <div className="bg-white rounded-xl shadow-lg p-8 max-w-sm w-full">
+      <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+        <div className="bg-white rounded-xl shadow-lg p-8 max-w-sm w-full mx-4">
           <div className="flex flex-col items-center justify-center py-8 space-y-6">
             <div className="flex justify-center items-center w-16 h-16 rounded-full bg-red-100">
               <WifiOff className="w-8 h-8 text-red-500" />
@@ -373,7 +431,7 @@ export default function ReportForm({ step: propStep, setStep: propSetStep }: Rep
             </div>
 
             <button
-              onClick={() => setShowNetworkError(false)}
+              onClick={handleNetworkErrorClose}
               className="w-full py-3 bg-teal-500 text-white rounded-xl font-medium text-base hover:bg-teal-600 transition-colors shadow-md"
             >
               Try Again

@@ -1,41 +1,17 @@
+// app/report/my-reports/page.tsx
 'use client';
-import React, { useState, useEffect } from 'react';
+
+import React, { useState } from 'react';
 import { ReportTabs } from '@/components/sections/report/ReportTabs';
 import { ReportCard } from '@/components/sections/report/ReportCard';
-import { Bell, ArrowLeft } from 'lucide-react';
+import { Bell, ArrowLeft, Plus } from 'lucide-react';
 import Link from 'next/link';
+import { useReports } from '@/lib/contexts/ReportContext';
 import { Report } from '@/types/report';
 
 export default function MyReportsPage() {
-  const [reports, setReports] = useState<Report[]>([]);
+  const { reports } = useReports();
   const [selectedReport, setSelectedReport] = useState<Report | null>(null);
-
-  // Mock data - replace with actual data fetching
-  useEffect(() => {
-    const mockReports: Report[] = [
-      {
-        id: '1',
-        photo: '/images/hero.jpg',
-        location: 'Malingo Junction',
-        workingDays: 'Tue, Wed, Sat',
-        description: 'This dump has been here for three years now we suffer and no collector has...',
-        wasteType: ['Organic only'],
-        status: 'pending',
-        createdAt: new Date('2024-06-10'),
-      },
-      {
-        id: '2',
-        photo: '/images/hero.jpg',
-        location: 'Malingo Junction',
-        workingDays: 'Tue, Wed, Sat',
-        description: 'This dump has been here for three years now we suffer and no collector has...',
-        wasteType: ['Organic only'],
-        status: 'pending',
-        createdAt: new Date('2024-06-09'),
-      },
-    ];
-    setReports(mockReports);
-  }, []);
 
   const handleReportClick = (report: Report) => {
     setSelectedReport(report);
@@ -56,7 +32,6 @@ export default function MyReportsPage() {
 
   return (
     <div className="max-w-sm mx-auto bg-gray-50 min-h-screen">
-      {/* Header */}
       <div className="bg-white">
         <div className="flex items-center justify-between px-4 py-4">
           <div className="flex items-center space-x-3">
@@ -65,16 +40,24 @@ export default function MyReportsPage() {
             </Link>
             <h1 className="text-lg font-semibold text-gray-900">Report</h1>
           </div>
-          <div className="relative">
-            <Bell className="w-5 h-5 text-gray-700" />
-            <div className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></div>
+          <div className="flex items-center space-x-4">
+            <Link
+              href="/report/create"
+              className="flex items-center space-x-1 px-3 py-1 bg-teal-500 text-white rounded-lg text-sm font-medium hover:bg-teal-600 transition-colors"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Create</span>
+            </Link>
+            <div className="relative">
+              <Bell className="w-5 h-5 text-gray-700" />
+              <div className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></div>
+            </div>
           </div>
         </div>
         
         <ReportTabs />
       </div>
 
-      {/* Reports List */}
       <div className="px-4 py-4 space-y-4">
         {reports.length === 0 ? (
           <div className="text-center py-12">
@@ -93,6 +76,8 @@ export default function MyReportsPage() {
     </div>
   );
 }
+
+// Keep your existing ReportDetailView component...
 
 // Report Detail View Component
 interface ReportDetailViewProps {
