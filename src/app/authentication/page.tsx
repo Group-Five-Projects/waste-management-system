@@ -86,7 +86,7 @@ function Login({ navigateTo }: LoginProps) {
       }
       await login(email, password);
       router.push('/');
-    } catch (_) {
+    } catch  {
       setError('Invalid email or password');
     }
   };
@@ -173,7 +173,7 @@ function Register({ navigateTo }: RegisterProps) {
         // For residents, register directly with basic info
         await register(userData);
         navigateTo('success');
-      } catch (_) {
+      } catch  {
         setError('Registration failed. Please try again.');
       }
     } else {
@@ -333,7 +333,7 @@ function TrashCollectorDetails({
       await register(completeUserData);
       navigateTo('success');
       router.push('/');
-    } catch (_) {
+    } catch {
       setError('Registration failed. Please try again.');
     }
   };
