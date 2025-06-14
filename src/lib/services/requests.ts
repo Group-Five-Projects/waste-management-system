@@ -1,6 +1,7 @@
 import { CollectorRequest } from '@/types/collector';
 
 export const createCollectorRequest = async (requestData: {
+  userId: string;
   collectorId: string;
   numberOfBags: number;
   pickupDay: string;
@@ -16,6 +17,7 @@ export const createCollectorRequest = async (requestData: {
   
   return {
     id: Date.now().toString(),
+    userId: requestData.userId, 
     collectorId: requestData.collectorId,
     collectorName: 'Njoya kum',
     price: `${requestData.amount}xaf`,
