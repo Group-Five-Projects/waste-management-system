@@ -1,5 +1,5 @@
 import { CollectorProfile } from '@/components/sections/collector/CollectorProfile';
-import { Metadata, ResolvingMetadata } from 'next';
+import { Metadata } from 'next';
 
 interface Props {
   params: { id: string };
