@@ -1,38 +1,14 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { StarIcon } from 'lucide-react';
-import { fetchNearbyCollectors } from '@/lib/services/collector';
-import { Collector } from '@/types/collector';
+import { useCollector } from '@/lib/contexts/CollectorContext';
 
 export const CollectorsList = () => {
-  const [collectors, setCollectors] = useState<Collector[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { collectors, loading } = useCollector();
 
-  useEffect(() => {
-    const loadCollectors = async () => {
-      try {
-        const data = await fetchNearbyCollectors();
-        
-        // Instead of duplicating with the same IDs, create new objects with unique IDs
-        const duplicatedData = data.map((collector, index) => ({
-          ...collector,
-          id: `duplicate-${collector.id}-${index}` // Create a new unique ID for duplicated items
-        }));
-        
-        setCollectors([...data, ...duplicatedData]); // Now each collector has a unique ID
-      } catch (error) {
-        console.error('Failed to fetch collectors:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadCollectors();
-  }, []);
-
-  if (loading) {
+  if (loading && !collectors.length) {
     return (
       <div className="px-4 py-4 space-y-4">
         <h2 className="text-base font-medium text-gray-600 mb-4">Collectors around your Area</h2>
@@ -86,7 +62,7 @@ export const CollectorsList = () => {
         {collectors.map((collector) => (
           <Link 
             key={collector.id}
-            href={`/collector/${collector.id.toString().replace('duplicate-', '').split('-')[0]}`}
+            href={`/collector/${collector.id}`}
             className="w-full bg-white rounded-xl border hover:shadow-sm transition-shadow"
           >
             <div className="p-3">
@@ -95,7 +71,7 @@ export const CollectorsList = () => {
                   <div className="flex items-center gap-[11px] w-[118px]">
                     <div className="w-7 h-7 bg-[#00a8843d] rounded-[17.5px] flex items-center justify-center">
                       <span className="font-normal text-[#00a884] text-xl">
-                        {collector.name.charAt(0).toLowerCase()}
+                        {collector.name.charAt(0).toUpperCase()}
                       </span>
                     </div>
 
@@ -116,7 +92,7 @@ export const CollectorsList = () => {
 
                       <div className="bg-[#ffffffcc] px-1 py-0.5 h-auto rounded flex items-center gap-0.5 border border-gray-200">
                         <span className="font-normal text-grey-700 text-[10px] leading-[10px]">
-                          {collector.rating}
+                          {collector.rating.toFixed(1)}
                         </span>
                         <StarIcon className="w-2.5 h-[11px] text-yellow-400" />
                       </div>

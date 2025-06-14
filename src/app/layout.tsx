@@ -4,6 +4,7 @@ import { Poppins } from "next/font/google";
 import "./globals.css";
 import BottomNav from "@/components/layout/BottomNav/page";
 import { ReportsProvider } from "@/lib/contexts/ReportContext";
+import { CollectorProvider } from "@/lib/contexts/CollectorContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -51,10 +52,13 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${poppins.variable} ${geistSans.variable}`}>
       <body className={`${poppins.className} antialiased`}>
+        <CollectorProvider>
         <ReportsProvider>
         {children}
         <BottomNav />
         </ReportsProvider>
+        </CollectorProvider>
+       
       </body>
     </html>
   );

@@ -62,7 +62,7 @@ export const CollectorProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           id: 'req-2',
           userId: 'user-1',
           collectorId: 'collector-2',
-          collectorName: 'Collector Two',
+          collectorName: 'Esmerelda Ayuk',
           price: '700xaf',
           pickupDay: 'Tuesday',
           quantity: '5 bags',

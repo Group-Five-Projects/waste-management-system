@@ -1,7 +1,6 @@
 import { CollectorsList } from '@/components/sections/collector/CollectorsList';
 import { SearchHeader } from '@/components/sections/collector/SearchHeader';
 
-
 export default function CollectorsPage() {
   return (
     <main className="pb-20">
@@ -9,7 +8,6 @@ export default function CollectorsPage() {
         <SearchHeader />
         <CollectorsList />
       </div>
-      
     </main>
   );
 }

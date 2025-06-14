@@ -3,58 +3,22 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
-
-type RequestStatus = 'all' | 'accepted' | 'rejected';
-
-interface CollectorRequest {
-  id: string;
-  collectorName: string;
-  price: string;
-  pickupDay: string;
-  quantity: string;
-  status: 'pending' | 'accepted' | 'rejected';
-  rating: number;
-}
+import { useCollector } from '@/lib/contexts/CollectorContext';
+import { RequestStatus } from '@/types/collector';
 
 export const CollectorRequests = () => {
   const router = useRouter();
+  const { requests, user, updateRequestStatus, filterRequests, loading } = useCollector();
   const [activeTab, setActiveTab] = useState<RequestStatus>('all');
 
-  // Mock data - replace with actual API call
-  const requests: CollectorRequest[] = [
-    {
-      id: '1',
-      collectorName: 'Njoya kum',
-      price: '500xaf',
-      pickupDay: 'Wednesday',
-      quantity: '3 bags',
-      status: 'accepted',
-      rating: 4.4,
-    },
-    {
-      id: '2',
-      collectorName: 'Njoya kum',
-      price: '500xaf',
-      pickupDay: 'Wednesday',
-      quantity: '3 bags',
-      status: 'pending',
-      rating: 4.4,
-    },
-    {
-      id: '3',
-      collectorName: 'Njoya kum',
-      price: '500xaf',
-      pickupDay: 'Wednesday',
-      quantity: '3 bags',
-      status: 'rejected',
-      rating: 4.4,
-    },
-  ];
-
-  const filteredRequests = requests.filter(request => {
-    if (activeTab === 'all') return true;
-    return request.status === activeTab;
-  });
+  // For collectors, we want to see requests assigned to them
+  // For users, we want to see requests they created
+  // This is simplified - in a real app you'd have proper user role detection
+  const isCollector = false; // Replace with actual role check
+  
+  const filteredRequests = isCollector 
+    ? filterRequests(activeTab, undefined, user?.id)
+    : filterRequests(activeTab, user?.id);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -67,9 +31,26 @@ export const CollectorRequests = () => {
     }
   };
 
+  const handleStatusUpdate = async (requestId: string, status: 'accepted' | 'rejected') => {
+    await updateRequestStatus(requestId, status);
+  };
+
+  if (loading && !requests.length) {
+    return (
+      <div className="bg-white min-h-screen">
+        <div className="flex items-center px-4 py-4 border-b border-gray-100">
+          <button onClick={() => router.back()} className="mr-3">
+            <ArrowLeft />
+          </button>
+          <h1 className="text-xl font-semibold text-gray-900">Collector request</h1>
+        </div>
+        <div className="p-4">Loading...</div>
+      </div>
+    );
+  }
+
   return (
     <div className="bg-white min-h-screen">
-      {/* Header */}
       <div className="flex items-center px-4 py-4 border-b border-gray-100">
         <button 
           onClick={() => router.back()}
@@ -80,7 +61,6 @@ export const CollectorRequests = () => {
         <h1 className="text-xl font-semibold text-gray-900">Collector request</h1>
       </div>
 
-      {/* Tabs */}
       <div className="flex border-b border-gray-200">
         <button
           onClick={() => setActiveTab('all')}
@@ -114,7 +94,6 @@ export const CollectorRequests = () => {
         </button>
       </div>
 
-      {/* Request List */}
       <div className="px-4 py-4">
         {filteredRequests.length === 0 ? (
           <div className="text-center py-8">
@@ -133,12 +112,12 @@ export const CollectorRequests = () => {
                     </div>
                     <div>
                       <h3 className="font-medium text-gray-900">{request.collectorName}</h3>
-                      <p className="text-sm text-gray-500">Malingo Junction</p>
+                      <p className="text-sm text-gray-500">{request.wasteType || 'General Waste'}</p>
                     </div>
                   </div>
                   <div className="flex items-center">
                     <span className="text-sm font-medium text-gray-900 mr-1">
-                      {request.rating}
+                      {request.rating.toFixed(1)}
                     </span>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFC107">
                       <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
@@ -166,7 +145,24 @@ export const CollectorRequests = () => {
                     {request.status.charAt(0).toUpperCase() + request.status.slice(1)}
                   </span>
                   
-                  {request.status === 'accepted' && (
+                  {isCollector && request.status === 'pending' && (
+                    <div className="flex gap-2">
+                      <button 
+                        onClick={() => handleStatusUpdate(request.id, 'accepted')}
+                        className="text-green-600 text-sm font-medium hover:text-green-700"
+                      >
+                        Accept
+                      </button>
+                      <button 
+                        onClick={() => handleStatusUpdate(request.id, 'rejected')}
+                        className="text-red-600 text-sm font-medium hover:text-red-700"
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  )}
+                  
+                  {!isCollector && request.status === 'accepted' && (
                     <button className="text-teal-600 text-sm font-medium hover:text-teal-700">
                       View Details
                     </button>
