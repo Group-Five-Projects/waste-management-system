@@ -2,16 +2,13 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Search, X ,ListFilter} from 'lucide-react';
+import { Search, X, ListFilter } from 'lucide-react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { FilterState } from '@/types/marketplace';
+import { useMarketplace } from '@/lib/contexts/MarketPlaceContext';
 
-interface FiltersSectionProps {
-  onFiltersChange: (filters: FilterState) => void;
-}
-
-export function FiltersSection({ onFiltersChange }: FiltersSectionProps) {
+export function FiltersSection() {
+  const { filters, setFilters, resetFilters } = useMarketplace();
   const router = useRouter();
   const pathname = usePathname();
   const [showFilters, setShowFilters] = useState(false);
@@ -19,13 +16,6 @@ export function FiltersSection({ onFiltersChange }: FiltersSectionProps) {
   const [currentView, setCurrentView] = useState<'all' | 'my-sales'>(
     pathname === '/market/my-sales' ? 'my-sales' : 'all'
   );
-  
-  const [filters, setFilters] = useState<FilterState>({
-    search: '',
-    categories: [],
-    locations: [],
-    pricing: ''
-  });
 
   const categories = [
     { id: 'equipment', label: 'Equipment', icon: '⚙️' },
@@ -62,8 +52,7 @@ export function FiltersSection({ onFiltersChange }: FiltersSectionProps) {
       ? filters.categories.filter(c => c !== categoryId)
       : [...filters.categories, categoryId];
     
-    const newFilters = { ...filters, categories: newCategories };
-    setFilters(newFilters);
+    setFilters({ ...filters, categories: newCategories });
   };
 
   const handleLocationToggle = (location: string) => {
@@ -71,43 +60,31 @@ export function FiltersSection({ onFiltersChange }: FiltersSectionProps) {
       ? filters.locations.filter(l => l !== location)
       : [...filters.locations, location];
     
-    const newFilters = { ...filters, locations: newLocations };
-    setFilters(newFilters);
+    setFilters({ ...filters, locations: newLocations });
   };
 
   const handlePricingSelect = (pricing: string) => {
-    const newFilters = { 
+    setFilters({ 
       ...filters, 
       pricing: filters.pricing === pricing ? '' : pricing 
-    };
-    setFilters(newFilters);
+    });
   };
 
   const handleReset = () => {
-    const resetFilters = {
-      search: '',
-      categories: [],
-      locations: [],
-      pricing: ''
-    };
-    setFilters(resetFilters);
-    onFiltersChange(resetFilters);
+    resetFilters();
     setShowFilters(false);
   };
 
   const handleApply = () => {
     setShowFilters(false);
-    onFiltersChange(filters);
   };
 
   const handleSearchChange = (value: string) => {
-    const newFilters = { ...filters, search: value };
-    setFilters(newFilters);
+    setFilters({ ...filters, search: value });
   };
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onFiltersChange(filters);
   };
 
   const renderFilterContent = () => {

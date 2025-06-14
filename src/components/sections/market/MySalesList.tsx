@@ -1,34 +1,20 @@
 // components/sections/market/MySalesList.tsx
 'use client';
 
-import { useState, useEffect } from 'react';
+import {  useEffect } from 'react';
 import { ArrowLeft, Share2, Edit3, Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { fetchUserListings } from '@/lib/services/marketplace';
+import { useMarketplace } from '@/lib/contexts/MarketPlaceContext';
 import { Product } from '@/types/marketplace';
 
 export function MySalesList() {
   const router = useRouter();
-  const [salesItems, setSalesItems] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { userListings, loadingUserListings, refreshUserListings } = useMarketplace();
 
   useEffect(() => {
-    const loadUserListings = async () => {
-      try {
-        // In a real app, you'd get the user ID from auth context
-        const userId = 'current-user';
-        const listings = await fetchUserListings(userId);
-        setSalesItems(listings);
-      } catch (error) {
-        console.error('Failed to fetch user listings:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadUserListings();
-  }, []);
+    refreshUserListings();
+  }, [refreshUserListings]);
 
   const handleShare = (item: Product) => {
     if (navigator.share) {
@@ -60,7 +46,7 @@ export function MySalesList() {
     router.push(`/market/edit-listing/${item.id}`);
   };
 
-  if (loading) {
+  if (loadingUserListings) {
     return (
       <div className="min-h-screen bg-white">
         <div className="flex items-center justify-between p-4 border-b">
@@ -97,7 +83,7 @@ export function MySalesList() {
     );
   }
 
-  if (salesItems.length === 0) {
+  if (userListings.length === 0) {
     return (
       <div className="min-h-screen bg-white">
         {/* Header */}
@@ -148,7 +134,7 @@ export function MySalesList() {
 
       {/* Sales Items */}
       <div className="px-4 py-4">
-        {salesItems.map((item) => (
+        {userListings.map((item) => (
           <div key={item.id} className="bg-white border border-gray-200 rounded-xl p-4 mb-4 shadow-sm">
             <div className="flex gap-4">
               {/* Product Image */}

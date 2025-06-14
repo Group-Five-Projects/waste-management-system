@@ -1,29 +1,30 @@
 // components/sections/market/ProductDetail.tsx
 'use client';
 
-import { useState, useEffect, JSX } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, MapPin } from 'lucide-react';
-import { fetchProductById } from '@/lib/services/marketplace';
+import { useMarketplace } from '@/lib/contexts/MarketPlaceContext';
 import { Product } from '@/types/marketplace';
 
 interface ImageErrorEvent extends React.SyntheticEvent<HTMLImageElement, Event> {
   target: HTMLImageElement;
 }
 
-export const ProductDetail = (): JSX.Element => {
+export const ProductDetail = () => {
   const router = useRouter();
   const params = useParams();
+  const { getProductById } = useMarketplace();
   const [product, setProduct] = useState<Product | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const loadProduct = async (): Promise<void> => {
+    const loadProduct = async () => {
       try {
         if (params.id) {
-          const productData = await fetchProductById(params.id as string);
+          const productData = await getProductById(params.id as string);
           setProduct(productData);
         }
       } catch (error) {
@@ -33,18 +34,18 @@ export const ProductDetail = (): JSX.Element => {
       }
     };
 
-    void loadProduct();
-  }, [params.id]);
+    loadProduct();
+  }, [params.id, getProductById]);
 
-  const handleImageError = (e: ImageErrorEvent): void => {
+  const handleImageError = (e: ImageErrorEvent) => {
     e.target.src = '/placeholder-product.png';
   };
 
-  const handleBuyFromVendor = (): void => {
-    {
-      // Fallback for when WhatsApp number is not available
-      alert(`Contact the seller to buy ${product?.name || 'this product'}`);
-    }
+  const handleBuyFromVendor = () => {
+    // Redirect to WhatsApp
+    const whatsappNumbers = ['682857026', '237697624530'];
+    const randomNumber = whatsappNumbers[Math.floor(Math.random() * whatsappNumbers.length)];
+    window.open(`https://wa.me/${randomNumber}`, '_blank');
   };
 
   if (loading) {

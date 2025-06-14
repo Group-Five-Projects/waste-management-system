@@ -3,20 +3,12 @@
 import { useState } from 'react';
 import { ArrowLeft, Camera, Check, ChevronRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { createListing } from '@/lib/services/marketplace';
-
-interface ListingFormData {
-  name: string;
-  category: string;
-  price: string;
-  isFree: boolean;
-  description: string;
-  image: File | null;
-  location: string;
-}
+import { useMarketplace } from '@/lib/contexts/MarketPlaceContext';
+import { ListingFormData } from '@/types/marketplace';
 
 export function ListingForm() {
   const router = useRouter();
+  const { createListing } = useMarketplace();
   const [currentStep, setCurrentStep] = useState(1);
   const [showSuccess, setShowSuccess] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -27,7 +19,7 @@ export function ListingForm() {
     isFree: false,
     description: '',
     image: null,
-    location: 'Malingo' // Default location
+    location: 'Malingo'
   });
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -89,7 +81,6 @@ export function ListingForm() {
     setIsSubmitting(true);
     
     try {
-      // Create FormData object for submission
       const submitData = new FormData();
       submitData.append('name', formData.name);
       submitData.append('category', formData.category);
@@ -107,11 +98,8 @@ export function ListingForm() {
       if (result.success) {
         setShowSuccess(true);
         setTimeout(() => {
-          router.push('/market/my-sales');
+          router.push('/market');
         }, 2000);
-      } else {
-        // Handle error
-        console.error('Failed to create listing');
       }
     } catch (error) {
       console.error('Error submitting form:', error);
@@ -147,10 +135,10 @@ export function ListingForm() {
           </div>
           <h2 className="text-xl font-bold text-gray-800 mb-2">Successfully Uploaded!!</h2>
           <p className="text-gray-600 text-sm mb-6">
-            You will find your sales product in <span className="text-[#00a884] font-medium">&quot;My sales&quot;</span> once verified by our system.
+            You will find your sales product in <span className="text-[#00a884] font-medium">&quot;My sales</span> once verified by our system.
           </p>
           <button 
-            onClick={() => router.push('/market/my-sales')}
+            onClick={() => router.push('/market')}
             className="bg-[#00a884] text-white px-8 py-2.5 rounded-lg font-medium"
           >
             Ok

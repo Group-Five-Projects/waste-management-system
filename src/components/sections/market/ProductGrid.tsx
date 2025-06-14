@@ -1,40 +1,18 @@
 // components/sections/market/ProductGrid.tsx
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { fetchFilteredProducts } from '@/lib/services/marketplace';
-import { FilterState, Product } from '@/types/marketplace';
+import { useMarketplace } from '@/lib/contexts/MarketPlaceContext';
 
-interface ProductGridProps {
-  filters?: FilterState;
-}
+export const ProductGrid = () => {
+  const { products, loading } = useMarketplace();
 
-export const ProductGrid: React.FC<ProductGridProps> = ({ filters }) => {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const loadProducts = async () => {
-      setLoading(true);
-      try {
-        const data = await fetchFilteredProducts(filters || {
-          search: '',
-          categories: [],
-          locations: [],
-          pricing: ''
-        });
-        setProducts(data);
-      } catch (error) {
-        console.error('Failed to fetch products:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadProducts();
-  }, [filters]);
+  // Debug effect to track state changes
+  React.useEffect(() => {
+    console.log('Products updated:', products);
+  }, [products]);
 
   const formatPrice = (price: number, isFree: boolean) => {
     if (isFree) return 'FREE';
@@ -45,11 +23,16 @@ export const ProductGrid: React.FC<ProductGridProps> = ({ filters }) => {
     return (
       <section className="px-4 py-6">
         <div className="mb-6">
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">Buy items people no longer need</h2>
+          <h2 className="text-xl font-semibold text-gray-900 mb-4">
+            Buy items people no longer need
+          </h2>
         </div>
         <div className="grid grid-cols-2 gap-4">
           {[...Array(4)].map((_, i) => (
-            <div key={`skeleton-${i}`} className="bg-white rounded-2xl shadow-sm overflow-hidden animate-pulse">
+            <div 
+              key={`skeleton-${i}`} 
+              className="bg-white rounded-2xl shadow-sm overflow-hidden animate-pulse"
+            >
               <div className="h-48 bg-gray-200 rounded-t-2xl"></div>
               <div className="p-4">
                 <div className="h-5 bg-gray-200 rounded w-3/4 mb-2"></div>
@@ -68,8 +51,12 @@ export const ProductGrid: React.FC<ProductGridProps> = ({ filters }) => {
     return (
       <section className="px-4 py-12 text-center">
         <div className="mb-6">
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">No products found</h2>
-          <p className="text-gray-600">Try adjusting your filters or search terms</p>
+          <h2 className="text-xl font-semibold text-gray-900 mb-4">
+            No products found
+          </h2>
+          <p className="text-gray-600">
+            Try adjusting your filters or search terms
+          </p>
         </div>
       </section>
     );
@@ -78,12 +65,17 @@ export const ProductGrid: React.FC<ProductGridProps> = ({ filters }) => {
   return (
     <section className="px-4 py-6 bg-gray-50">
       <div className="mb-6">
-        <h2 className="text-xl font-semibold text-gray-900 mb-4">Buy items people no longer need</h2>
+        <h2 className="text-xl font-semibold text-gray-900 mb-4">
+          Buy items people no longer need
+        </h2>
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         {products.map((product) => (
-          <div key={`product-${product.id}`} className="bg-white rounded-2xl shadow-sm overflow-hidden">
+          <div 
+            key={`product-${product.id}`} 
+            className="bg-white rounded-2xl shadow-sm overflow-hidden"
+          >
             <div className="h-48 relative overflow-hidden rounded-t-2xl">
               <Image
                 src={product.imageUrl || '/placeholder-product.png'}
@@ -98,7 +90,9 @@ export const ProductGrid: React.FC<ProductGridProps> = ({ filters }) => {
             
             <div className="p-4">
               <div className="flex justify-between items-start mb-2">
-                <h3 className="font-semibold text-sm text-gray-900 ">{product.name}</h3>
+                <h3 className="font-semibold text-sm text-gray-900">
+                  {product.name}
+                </h3>
                 <span className="text-teal-500 text-xs px-2 py-1 rounded-full font-medium">
                   Available
                 </span>
