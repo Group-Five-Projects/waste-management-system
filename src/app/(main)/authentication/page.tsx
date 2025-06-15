@@ -378,7 +378,7 @@ function TrashCollectorDetails({
         <div className="relative">
           <input
             type="text"
-            className="shadow appearance-none border border-gray-300 rounded-xl w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-emerald-500 pr-10"
+            className="shadow appearance-none border border-gray-300 text-zinc-900 rounded-xl w-full py-3 px-4 leading-tight focus:outline-none focus:ring-2 focus:ring-emerald-500 pr-10"
             placeholder="Kitchen corners, Malingo"
             value={location}
             onChange={(e) => setLocation(e.target.value)}
