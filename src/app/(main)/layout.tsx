@@ -26,21 +26,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${poppins.variable} ${geistSans.variable}`}>
-      <body className={`${poppins.className} antialiased`}>
-        <AuthProvider>
-          <CollectorProvider>
-            <MarketplaceProvider>
-              <ReportsProvider>
-                {children}
-                <AuthModal />
+    <main lang="en" className={`${poppins.variable} ${geistSans.variable}`}>
+      <AuthProvider>
+        <CollectorProvider>
+          <MarketplaceProvider>
+            <ReportsProvider>
+              {children}
+              <AuthModal />
 
-                <BottomNav />
-              </ReportsProvider>
-            </MarketplaceProvider>
-          </CollectorProvider>
-        </AuthProvider>
-      </body>
-    </html>
+              <BottomNav />
+            </ReportsProvider>
+          </MarketplaceProvider>
+        </CollectorProvider>
+      </AuthProvider>
+    </main>
   );
 }
