@@ -6,6 +6,7 @@ import Recycle from "../OnboardingScreen/Recycle.png";
 import cart from "../OnboardingScreen/cart.png";
 import gps from "../OnboardingScreen/Loc.png";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
 const SplashScreen2 = () => {
   return (
@@ -45,7 +46,7 @@ const SplashScreen2 = () => {
         </Link>
         <Link href="/homepage">
           <div className="bg-[#00A884] p-2 rounded-full">
-            <Image src={arrow} alt="arrow" width={24} height={24} />
+            <ArrowRight color="white" width={16} height={16}/>
           </div>
         </Link>
       </div>

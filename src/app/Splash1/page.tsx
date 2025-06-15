@@ -3,6 +3,7 @@ import TrashImg from "../OnboardingScreen/Group 1.png";
 import Image from "next/image";
 import Link from "next/link";
 import arrow from "../OnboardingScreen/Vector.png";
+import { ArrowRight } from "lucide-react";
 
 const SplashScreen1 = () => {
   return (
@@ -17,7 +18,7 @@ const SplashScreen1 = () => {
         </Link>
         <Link href="/Splash2">
           <div className="bg-[#00A884] p-2 rounded-full">
-            <Image src={arrow} alt="arrow" width={24} height={24} />
+            <ArrowRight color="white" width={16} height={16} />
           </div>
         </Link>
       </div>
