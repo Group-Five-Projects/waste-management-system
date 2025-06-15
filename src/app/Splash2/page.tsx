@@ -27,11 +27,11 @@ const SplashScreen2 = () => {
         <div className="inline-block text-left text-[#212121]">
           <div className="flex gap-1 p-2">
             <Image src={gps} alt="sign" />
-            <p>Report Illegal dumps with Gps</p>
+            <p>Report Illegal dumps </p>
           </div>
           <div className="flex gap-1 p-2">
             <Image src={Recycle} alt="sign" />
-            <p>Find verified Waste collectors</p>
+            <p>Find verified waste collectors</p>
           </div>
           <div className="flex gap-1 p-2">
             <Image src={cart} alt="sign" />

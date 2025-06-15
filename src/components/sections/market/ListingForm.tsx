@@ -379,7 +379,7 @@ export function ListingForm() {
                     }))
                   }
                   rows={6}
-                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00a884] resize-none"
+                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 text-zinc-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00a884] resize-none"
                 />
               </div>
             </div>
