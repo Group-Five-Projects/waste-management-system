@@ -1,10 +1,10 @@
 // app/market/page.tsx
-'use client';
+"use client";
 
-import { ProductGrid } from '@/components/sections/market/ProductGrid';
-import { FiltersSection } from '@/components/sections/market/FiltersSection';
-import { ProtectedRoute } from '@/components/ProtectedRoute';
-import { useAuth } from '@/lib/contexts/AuthContext';
+import { ProductGrid } from "@/components/sections/market/ProductGrid";
+import { FiltersSection } from "@/components/sections/market/FiltersSection";
+import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { useAuth } from "@/lib/contexts/AuthContext";
 
 export default function MarketplacePage() {
   const { user } = useAuth();
@@ -17,7 +17,7 @@ export default function MarketplacePage() {
             <h1 className="text-xl font-bold text-gray-800">Market Place</h1>
             <span className="text-sm font-medium">{user?.name}</span>
           </div>
-          
+
           <FiltersSection />
           <ProductGrid />
         </div>
