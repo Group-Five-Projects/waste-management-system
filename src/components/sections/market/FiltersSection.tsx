@@ -1,72 +1,63 @@
 // components/sections/market/FiltersSection.tsx
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { Search, X, ListFilter } from 'lucide-react';
-import { useRouter, usePathname } from 'next/navigation';
-import Link from 'next/link';
-import { useMarketplace } from '@/lib/contexts/MarketPlaceContext';
+import { useState, useEffect } from "react";
+import { Search, X, ListFilter } from "lucide-react";
+import { useRouter, usePathname } from "next/navigation";
+import Link from "next/link";
+import { useMarketplace } from "@/lib/contexts/MarketPlaceContext";
 
 export function FiltersSection() {
   const { filters, setFilters, resetFilters } = useMarketplace();
   const router = useRouter();
   const pathname = usePathname();
   const [showFilters, setShowFilters] = useState(false);
-  const [activeTab, setActiveTab] = useState<'category' | 'location' | 'pricing'>('category');
-  const [currentView, setCurrentView] = useState<'all' | 'my-sales'>(
-    pathname === '/market/my-sales' ? 'my-sales' : 'all'
+  const [activeTab, setActiveTab] = useState<
+    "category" | "location" | "pricing"
+  >("category");
+  const [currentView, setCurrentView] = useState<"all" | "my-sales">(
+    pathname === "/market/my-sales" ? "my-sales" : "all"
   );
 
   const categories = [
-    { id: 'equipment', label: 'Equipment', icon: '⚙️' },
-    { id: 'organic', label: 'Organic', icon: '🍃' },
-    { id: 'clothing', label: 'Clothes', icon: '👕' },
-    { id: 'plastic', label: 'Plastic', icon: '🧴' }
+    { id: "equipment", label: "Equipment", icon: "⚙️" },
+    { id: "organic", label: "Organic", icon: "🍃" },
+    { id: "clothing", label: "Clothes", icon: "👕" },
+    { id: "plastic", label: "Plastic", icon: "🧴" },
   ];
 
-  const locations = [
-    'Malingo',
-    'Checkpoint', 
-    'Muea',
-    'Limbe',
-    'Tiko'
-  ];
+  const locations = ["Malingo", "Checkpoint", "Muea", "Limbe", "Tiko"];
 
-  const pricingOptions = [
-    'Free',
-    'High price',
-    'Low prices', 
-    'Discounted'
-  ];
+  const pricingOptions = ["Free", "High price", "Low prices", "Discounted"];
 
   useEffect(() => {
-    if (currentView === 'my-sales') {
-      router.push('/market/my-sales');
-    } else if (pathname !== '/market') {
-      router.push('/market');
+    if (currentView === "my-sales") {
+      router.push("/market/my-sales");
+    } else if (pathname !== "/market") {
+      router.push("/market");
     }
   }, [currentView, router, pathname]);
 
   const handleCategoryToggle = (categoryId: string) => {
     const newCategories = filters.categories.includes(categoryId)
-      ? filters.categories.filter(c => c !== categoryId)
+      ? filters.categories.filter((c) => c !== categoryId)
       : [...filters.categories, categoryId];
-    
+
     setFilters({ ...filters, categories: newCategories });
   };
 
   const handleLocationToggle = (location: string) => {
     const newLocations = filters.locations.includes(location)
-      ? filters.locations.filter(l => l !== location)
+      ? filters.locations.filter((l) => l !== location)
       : [...filters.locations, location];
-    
+
     setFilters({ ...filters, locations: newLocations });
   };
 
   const handlePricingSelect = (pricing: string) => {
-    setFilters({ 
-      ...filters, 
-      pricing: filters.pricing === pricing ? '' : pricing 
+    setFilters({
+      ...filters,
+      pricing: filters.pricing === pricing ? "" : pricing,
     });
   };
 
@@ -89,15 +80,20 @@ export function FiltersSection() {
 
   const renderFilterContent = () => {
     switch (activeTab) {
-      case 'category':
+      case "category":
         return (
           <div className="p-4">
             <div className="space-y-3">
               {categories.map((category) => (
-                <label key={category.id} className="flex items-center justify-between">
+                <label
+                  key={category.id}
+                  className="flex items-center justify-between"
+                >
                   <div className="flex items-center">
                     <span className="text-lg mr-3">{category.icon}</span>
-                    <span className="text-sm font-medium text-gray-700">{category.label}</span>
+                    <span className="text-sm font-medium text-gray-700">
+                      {category.label}
+                    </span>
                   </div>
                   <div className="relative">
                     <input
@@ -106,11 +102,13 @@ export function FiltersSection() {
                       onChange={() => handleCategoryToggle(category.id)}
                       className="sr-only"
                     />
-                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                      filters.categories.includes(category.id)
-                        ? 'border-teal-500 bg-teal-500'
-                        : 'border-gray-300'
-                    }`}>
+                    <div
+                      className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                        filters.categories.includes(category.id)
+                          ? "border-teal-500 bg-teal-500"
+                          : "border-gray-300"
+                      }`}
+                    >
                       {filters.categories.includes(category.id) && (
                         <div className="w-2 h-2 bg-white rounded-full"></div>
                       )}
@@ -122,13 +120,18 @@ export function FiltersSection() {
           </div>
         );
 
-      case 'location':
+      case "location":
         return (
           <div className="p-4">
             <div className="space-y-3">
               {locations.map((location) => (
-                <label key={location} className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-gray-700">{location}</span>
+                <label
+                  key={location}
+                  className="flex items-center justify-between"
+                >
+                  <span className="text-sm font-medium text-gray-700">
+                    {location}
+                  </span>
                   <div className="relative">
                     <input
                       type="checkbox"
@@ -136,11 +139,13 @@ export function FiltersSection() {
                       onChange={() => handleLocationToggle(location)}
                       className="sr-only"
                     />
-                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                      filters.locations.includes(location)
-                        ? 'border-teal-500 bg-teal-500'
-                        : 'border-gray-300'
-                    }`}>
+                    <div
+                      className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                        filters.locations.includes(location)
+                          ? "border-teal-500 bg-teal-500"
+                          : "border-gray-300"
+                      }`}
+                    >
                       {filters.locations.includes(location) && (
                         <div className="w-2 h-2 bg-white rounded-full"></div>
                       )}
@@ -152,13 +157,18 @@ export function FiltersSection() {
           </div>
         );
 
-      case 'pricing':
+      case "pricing":
         return (
           <div className="p-4">
             <div className="space-y-3">
               {pricingOptions.map((option) => (
-                <label key={option} className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-gray-700">{option}</span>
+                <label
+                  key={option}
+                  className="flex items-center justify-between"
+                >
+                  <span className="text-sm font-medium text-gray-700">
+                    {option}
+                  </span>
                   <div className="relative">
                     <input
                       type="radio"
@@ -167,11 +177,13 @@ export function FiltersSection() {
                       onChange={() => handlePricingSelect(option)}
                       className="sr-only"
                     />
-                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                      filters.pricing === option
-                        ? 'border-teal-500 bg-teal-500'
-                        : 'border-gray-300'
-                    }`}>
+                    <div
+                      className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                        filters.pricing === option
+                          ? "border-teal-500 bg-teal-500"
+                          : "border-gray-300"
+                      }`}
+                    >
                       {filters.pricing === option && (
                         <div className="w-2 h-2 bg-white rounded-full"></div>
                       )}
@@ -212,27 +224,30 @@ export function FiltersSection() {
 
       {/* Tabs */}
       <div className="flex space-x-6">
-        <button 
-          onClick={() => setCurrentView('all')}
+        <button
+          onClick={() => setCurrentView("all")}
           className={`text-sm font-medium pb-2 ${
-            currentView === 'all' 
-              ? 'text-teal-500 border-b-2 border-teal-500' 
-              : 'text-gray-600'
+            currentView === "all"
+              ? "text-teal-500 border-b-2 border-teal-500"
+              : "text-gray-600"
           }`}
         >
           All Products
         </button>
-        <button 
-          onClick={() => setCurrentView('my-sales')}
+        <button
+          onClick={() => setCurrentView("my-sales")}
           className={`text-sm font-medium pb-2 ${
-            currentView === 'my-sales' 
-              ? 'text-teal-500 border-b-2 border-teal-500' 
-              : 'text-gray-600'
+            currentView === "my-sales"
+              ? "text-teal-500 border-b-2 border-teal-500"
+              : "text-zinc-600"
           }`}
         >
           My sales
         </button>
-        <Link href="/market/create-listing" className="bg-teal-500 text-white px-4 py-1.5 rounded-full text-sm font-medium">
+        <Link
+          href="/market/create-listing"
+          className="bg-teal-500 text-white px-4 py-1.5 rounded-full text-sm font-medium"
+        >
           Sell Product
         </Link>
       </div>
@@ -252,32 +267,32 @@ export function FiltersSection() {
             <div className="overflow-y-auto max-h-[60vh]">
               {/* Filter Tabs */}
               <div className="flex border-b">
-                <button 
-                  onClick={() => setActiveTab('category')}
+                <button
+                  onClick={() => setActiveTab("category")}
                   className={`flex-1 py-3 text-sm font-medium ${
-                    activeTab === 'category'
-                      ? 'text-teal-500 border-b-2 border-teal-500'
-                      : 'text-gray-500'
+                    activeTab === "category"
+                      ? "text-teal-500 border-b-2 border-teal-500"
+                      : "text-gray-500"
                   }`}
                 >
                   Category
                 </button>
-                <button 
-                  onClick={() => setActiveTab('location')}
+                <button
+                  onClick={() => setActiveTab("location")}
                   className={`flex-1 py-3 text-sm font-medium ${
-                    activeTab === 'location'
-                      ? 'text-teal-500 border-b-2 border-teal-500'
-                      : 'text-gray-500'
+                    activeTab === "location"
+                      ? "text-teal-500 border-b-2 border-teal-500"
+                      : "text-gray-500"
                   }`}
                 >
                   Location
                 </button>
-                <button 
-                  onClick={() => setActiveTab('pricing')}
+                <button
+                  onClick={() => setActiveTab("pricing")}
                   className={`flex-1 py-3 text-sm font-medium ${
-                    activeTab === 'pricing'
-                      ? 'text-teal-500 border-b-2 border-teal-500'
-                      : 'text-gray-500'
+                    activeTab === "pricing"
+                      ? "text-teal-500 border-b-2 border-teal-500"
+                      : "text-gray-500"
                   }`}
                 >
                   Pricing

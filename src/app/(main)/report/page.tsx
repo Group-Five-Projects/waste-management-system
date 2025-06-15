@@ -1,16 +1,16 @@
 // app/report/page.tsx
-'use client';
+"use client";
 
-import { ReportTabs } from '@/components/sections/report/ReportTabs';
-import { EmptyReports } from '@/components/sections/report/EmptyReports';
-import { ReportCard } from '@/components/sections/report/ReportCard';
-import { ArrowLeft, Bell, Plus } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import Link from 'next/link';
-import { useReports } from '@/lib/contexts/ReportContext';
-import { Report } from '@/types/report';
-import { ProtectedRoute } from '@/components/ProtectedRoute';
-import { useAuth } from '@/lib/contexts/AuthContext';
+import { ReportTabs } from "@/components/sections/report/ReportTabs";
+import { EmptyReports } from "@/components/sections/report/EmptyReports";
+import { ReportCard } from "@/components/sections/report/ReportCard";
+import { ArrowLeft, Bell, Plus } from "lucide-react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { useReports } from "@/lib/contexts/ReportContext";
+import { Report } from "@/types/report";
+import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { useAuth } from "@/lib/contexts/AuthContext";
 
 export default function ReportPage() {
   const router = useRouter();
@@ -22,7 +22,7 @@ export default function ReportPage() {
   };
 
   const handleReportClick = (report: Report) => {
-    console.log('Clicked report:', report);
+    console.log("Clicked report:", report);
   };
 
   return (
@@ -39,7 +39,7 @@ export default function ReportPage() {
             <div className="flex items-center space-x-4">
               <span className="text-sm font-medium">{user?.name}</span>
               <button className="relative" aria-label="Notifications">
-                <Bell className="w-6 h-6 text-gray-800 fill-black" />
+                <Bell className="w-6 h-6 text-zinc-800 fill-black" />
                 <span className="absolute top-0 right-0 block h-2 w-2 rounded-full bg-red-500 ring-2 ring-white" />
               </button>
             </div>
@@ -52,7 +52,9 @@ export default function ReportPage() {
           ) : (
             <div className="flex-1 px-4 py-4">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-gray-900">My Reports</h2>
+                <h2 className="text-lg font-semibold text-gray-900">
+                  My Reports
+                </h2>
                 <Link
                   href="/report/create"
                   className="flex items-center space-x-2 px-4 py-2 bg-teal-500 text-white rounded-lg text-sm font-medium hover:bg-teal-600 transition-colors"
@@ -61,7 +63,7 @@ export default function ReportPage() {
                   <span>Create</span>
                 </Link>
               </div>
-              
+
               <div className="space-y-4">
                 {reports.map((report) => (
                   <ReportCard
