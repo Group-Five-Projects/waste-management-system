@@ -201,13 +201,14 @@ export function ListingForm() {
                           category: category.id,
                         }))
                       }
-                      className={`w-full flex items-center justify-between p-4 rounded-lg border-2 ${
-                        formData.category === category.id
-                          ? "border-[#00a884] bg-[#00a88410]"
-                          : errors.category
-                          ? "border-red-200"
-                          : "border-gray-200"
-                      }`}
+                      className={`w-full flex items-center text-zinc-900
+                         justify-between p-4 rounded-lg border-2 ${
+                           formData.category === category.id
+                             ? "border-[#00a884] bg-[#00a88410]"
+                             : errors.category
+                             ? "border-red-200"
+                             : "border-gray-200"
+                         }`}
                     >
                       <div className="flex items-center">
                         <span className="text-lg mr-3">{category.icon}</span>
