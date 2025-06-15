@@ -1,9 +1,9 @@
-'use client';
-import React, { useEffect, useState } from 'react';
-import Image from 'next/image';
-import Link from 'next/link';
-import { fetchFeaturedProducts } from '@/lib/services/marketplace';
-import { Product } from '@/types/marketplace';
+"use client";
+import React, { useEffect, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { fetchFeaturedProducts } from "@/lib/services/marketplace";
+import { Product } from "@/types/marketplace";
 
 export const MarketPreview = () => {
   const [products, setProducts] = useState<Product[]>([]);
@@ -15,7 +15,7 @@ export const MarketPreview = () => {
         const data = await fetchFeaturedProducts();
         setProducts(data);
       } catch (error) {
-        console.error('Failed to fetch products:', error);
+        console.error("Failed to fetch products:", error);
       } finally {
         setLoading(false);
       }
@@ -118,11 +118,11 @@ export const MarketPreview = () => {
 
       {/* See more button */}
       <div className="flex items-end justify-end mt-6">
-        <Link 
-          href="/market" 
+        <Link
+          href="/market"
           className="w-32 h-10 bg-[#00A884] hover:bg-[#00A884] text-white font-medium py-3 px-4 rounded-full text-center transition-colors duration-200 flex items-center justify-center"
         >
-          see more
+          See More
         </Link>
       </div>
     </section>

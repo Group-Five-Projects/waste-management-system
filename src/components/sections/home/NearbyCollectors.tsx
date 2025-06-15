@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { StarIcon } from 'lucide-react';
-import { fetchNearbyCollectors } from '@/lib/services/collector';
-import { Collector } from '@/types/collector';
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { StarIcon } from "lucide-react";
+import { fetchNearbyCollectors } from "@/lib/services/collector";
+import { Collector } from "@/types/collector";
 
 export const NearbyCollectors = () => {
   const [collectors, setCollectors] = useState<Collector[]>([]);
@@ -16,7 +16,7 @@ export const NearbyCollectors = () => {
         const data = await fetchNearbyCollectors();
         setCollectors(data);
       } catch (error) {
-        console.error('Failed to fetch collectors:', error);
+        console.error("Failed to fetch collectors:", error);
       } finally {
         setLoading(false);
       }
@@ -100,7 +100,7 @@ export const NearbyCollectors = () => {
                       </span>
                     </div>
 
-                    <div className="font-medium text-grey-700 text-sm leading-5">
+                    <div className="font-medium text-zinc-700 text-sm leading-5">
                       {collector.name}
                     </div>
                   </div>
@@ -109,14 +109,14 @@ export const NearbyCollectors = () => {
                     <div className="flex items-center justify-between flex-1">
                       <div className="inline-flex items-center gap-3">
                         <div className="flex flex-col w-[140px] items-start gap-1">
-                          <div className="font-normal text-grey-500 text-[10px] leading-4">
+                          <div className="font-normal text-zinc-900 text-[10px] leading-4">
                             {collector.location}
                           </div>
                         </div>
                       </div>
 
                       <div className="bg-[#ffffffcc] px-1 py-0.5 h-auto rounded flex items-center gap-0.5 border border-gray-200">
-                        <span className="font-normal text-grey-700 text-[10px] leading-[10px]">
+                        <span className="font-normal text-zinc-700 text-[10px] leading-[10px]">
                           {collector.rating}
                         </span>
                         <StarIcon className="w-2.5 h-[11px] text-yellow-400" />
@@ -129,28 +129,28 @@ export const NearbyCollectors = () => {
 
                 <div className="flex items-center gap-[50px] w-full">
                   <div className="inline-flex flex-col items-start justify-center gap-0.5">
-                    <div className="font-normal text-grey-500 text-[10px] leading-4 whitespace-nowrap">
+                    <div className="font-normal text-zinc-500 text-[10px] leading-4 whitespace-nowrap">
                       Price range
                     </div>
-                    <div className="font-medium text-grey-700 text-[10px] leading-4 whitespace-nowrap">
+                    <div className="font-medium text-zinc-700 text-[10px] leading-4 whitespace-nowrap">
                       {collector.priceRange}
                     </div>
                   </div>
 
                   <div className="inline-flex flex-col items-start justify-center gap-0.5">
-                    <div className="font-normal text-grey-500 text-[10px] leading-4 whitespace-nowrap">
+                    <div className="font-normal text-zinc-500 text-[10px] leading-4 whitespace-nowrap">
                       Working days
                     </div>
-                    <div className="font-medium text-grey-700 text-[10px] leading-4 whitespace-nowrap">
+                    <div className="font-medium text-zinc-700 text-[10px] leading-4 whitespace-nowrap">
                       {collector.workingDays}
                     </div>
                   </div>
 
                   <div className="inline-flex flex-col items-start justify-center gap-0.5">
-                    <div className="font-normal text-grey-500 text-[10px] leading-4 whitespace-nowrap">
+                    <div className="font-normal text-zinc-500 text-[10px] leading-4 whitespace-nowrap">
                       Waste type
                     </div>
-                    <div className="font-medium text-grey-700 text-[10px] leading-4 whitespace-nowrap">
+                    <div className="font-medium text-zinc-700 text-[10px] leading-4 whitespace-nowrap">
                       {collector.wasteType}
                     </div>
                   </div>
