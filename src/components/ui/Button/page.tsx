@@ -1,9 +1,17 @@
-import React from 'react'
+import React from "react";
 
-const page = () => {
+type Props = React.DetailedHTMLProps<
+  React.ButtonHTMLAttributes<HTMLButtonElement>,
+  HTMLButtonElement
+>;
+
+const AppButton = ({ className = "", ...rest }: Props) => {
   return (
-    <div>page</div>
-  )
-}
+    <button
+      {...rest}
+      className={`bg-[#00A884] w-[367px] h-[72px] text-white rounded hover:bg-[#00916F] cursor-pointer p-3 ${className}`}
+    />
+  );
+};
 
-export default page
+export default AppButton;

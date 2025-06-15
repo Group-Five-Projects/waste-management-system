@@ -6,6 +6,7 @@ import { NearbyCollectors } from "@/components/sections/home/NearbyCollectors";
 import { WasteEducation } from "@/components/sections/home/WasteEducation";
 //import { MapPin } from 'lucide-react';
 import { useAuth } from "@/lib/contexts/AuthContext";
+import SplashScreen1 from "./Splash1/page";
 
 export default function Home() {
   const { isAuthenticated, logout } = useAuth();
@@ -38,6 +39,7 @@ export default function Home() {
         <MarketPreview />
         <NearbyCollectors />
         {/* <WasteEducation /> */}
+        <SplashScreen1 />
       </div>
     </main>
   );
