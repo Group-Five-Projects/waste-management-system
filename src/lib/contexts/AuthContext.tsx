@@ -1,13 +1,19 @@
 // context/AuthContext.tsx
-'use client';
+"use client";
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { useRouter, usePathname } from 'next/navigation';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  ReactNode,
+} from "react";
+import { useRouter, usePathname } from "next/navigation";
 
 interface User {
   name: string;
   email: string;
-  accountType: 'Resident' | 'Trash Collector';
+  accountType: "Resident" | "Trash Collector";
   location?: string;
   priceRate?: {
     highest: string;
@@ -45,12 +51,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const loadUser = () => {
       try {
-        const storedUser = localStorage.getItem('user');
+        const storedUser = localStorage.getItem("user");
         if (storedUser) {
           setUser(JSON.parse(storedUser));
         }
       } catch (error) {
-        console.error('Failed to parse user data', error);
+        console.error("Failed to parse user data", error);
       } finally {
         setLoading(false);
       }
@@ -60,8 +66,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   useEffect(() => {
-    const protectedRoutes = ['/report', '/collector', '/market'];
-    if (!loading && !user && pathname && protectedRoutes.some(route => pathname.startsWith(route))) {
+    const protectedRoutes = ["/report", "/collector", "/market"];
+    if (
+      !loading &&
+      !user &&
+      pathname &&
+      protectedRoutes.some((route) => pathname.startsWith(route))
+    ) {
       setRequestedRoute(pathname);
       setShowAuthModal(true);
     }
@@ -70,15 +81,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const login = async (email: string) => {
     // In a real app, you would verify credentials with your backend
     const mockUser = {
-      name: 'John Doe',
+      name: "John Doe",
       email,
-      accountType: 'Resident' as const,
+      accountType: "Resident" as const,
     };
-    
-    localStorage.setItem('user', JSON.stringify(mockUser));
+
+    localStorage.setItem("user", JSON.stringify(mockUser));
     setUser(mockUser);
     setShowAuthModal(false);
-    
+
     if (requestedRoute) {
       router.push(requestedRoute);
       setRequestedRoute(null);
@@ -87,12 +98,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const register = async (userData: User & { password: string }) => {
     // In a real app, you would send this to your backend
-     const {...user } = userData;
-    
-    localStorage.setItem('user', JSON.stringify(user));
+    const { ...user } = userData;
+
+    localStorage.setItem("user", JSON.stringify(user));
     setUser(user);
     setShowAuthModal(false);
-    
+
     if (requestedRoute) {
       router.push(requestedRoute);
       setRequestedRoute(null);
@@ -100,9 +111,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const logout = () => {
-    localStorage.removeItem('user');
+    localStorage.removeItem("user");
     setUser(null);
-    router.push('/');
+    router.push("/");
   };
 
   return (
@@ -116,7 +127,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         loading,
         showAuthModal,
         setShowAuthModal,
-        requestedRoute
+        requestedRoute,
       }}
     >
       {children}
@@ -127,7 +138,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;
 };

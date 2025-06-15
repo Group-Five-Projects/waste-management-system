@@ -1,16 +1,16 @@
 // app/authentication/page.tsx
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import Image from 'next/image';
-import { useAuth } from '@/lib/contexts/AuthContext';
-import { useRouter } from 'next/navigation';
+import React, { useState } from "react";
+import Image from "next/image";
+import { useAuth } from "@/lib/contexts/AuthContext";
+import { useRouter } from "next/navigation";
 
 interface NavigationData {
   name?: string;
   email?: string;
   password?: string;
-  accountType?: 'Resident' | 'Trash Collector';
+  accountType?: "Resident" | "Trash Collector";
   location?: string;
   priceRate?: {
     highest: string;
@@ -30,9 +30,10 @@ interface NavigateFunction {
 type RegistrationData = NavigationData;
 
 function AuthenticationApp() {
-  const [currentScreen, setCurrentScreen] = useState<string>('login');
-  const [registrationData, setRegistrationData] = useState<RegistrationData>({});
-  
+  const [currentScreen, setCurrentScreen] = useState<string>("login");
+  const [registrationData, setRegistrationData] = useState<RegistrationData>(
+    {}
+  );
 
   const navigateTo: NavigateFunction = (screen, data = {}) => {
     setRegistrationData((prevData) => ({ ...prevData, ...data }));
@@ -41,18 +42,18 @@ function AuthenticationApp() {
 
   const renderScreen = () => {
     switch (currentScreen) {
-      case 'login':
+      case "login":
         return <Login navigateTo={navigateTo} />;
-      case 'register':
+      case "register":
         return <Register navigateTo={navigateTo} />;
-      case 'trashCollectorDetails':
+      case "trashCollectorDetails":
         return (
           <TrashCollectorDetails
             navigateTo={navigateTo}
             registrationData={registrationData}
           />
         );
-      case 'success':
+      case "success":
         return <Success />;
       default:
         return <Login navigateTo={navigateTo} />;
@@ -72,22 +73,22 @@ interface LoginProps {
 }
 
 function Login({ navigateTo }: LoginProps) {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const { login } = useAuth();
   const router = useRouter();
 
   const handleLogin = async () => {
     try {
       if (!email || !password) {
-        setError('Please fill in all fields');
+        setError("Please fill in all fields");
         return;
       }
       await login(email, password);
-      router.push('/');
-    } catch  {
-      setError('Invalid email or password');
+      router.push("/homepage");
+    } catch {
+      setError("Invalid email or password");
     }
   };
 
@@ -128,9 +129,9 @@ function Login({ navigateTo }: LoginProps) {
         Sign In
       </button>
       <p className="text-center text-gray-600 text-sm mt-4">
-        I&apos;m a new user.{' '}
+        I&apos;m a new user.{" "}
         <button
-          onClick={() => navigateTo('register')}
+          onClick={() => navigateTo("register")}
           className="text-emerald-500 hover:text-emerald-600 font-bold focus:outline-none"
         >
           Register
@@ -146,18 +147,18 @@ interface RegisterProps {
 }
 
 function Register({ navigateTo }: RegisterProps) {
-  const [accountType, setAccountType] = useState<'Resident' | 'Trash Collector'>(
-    'Resident'
-  );
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [accountType, setAccountType] = useState<
+    "Resident" | "Trash Collector"
+  >("Resident");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const { register } = useAuth();
 
   const handleRegister = async () => {
     if (!name || !email || !password) {
-      setError('Please fill in all fields');
+      setError("Please fill in all fields");
       return;
     }
 
@@ -168,17 +169,17 @@ function Register({ navigateTo }: RegisterProps) {
       accountType,
     };
 
-    if (accountType === 'Resident') {
+    if (accountType === "Resident") {
       try {
         // For residents, register directly with basic info
         await register(userData);
-        navigateTo('success');
-      } catch  {
-        setError('Registration failed. Please try again.');
+        navigateTo("success");
+      } catch {
+        setError("Registration failed. Please try again.");
       }
     } else {
       // For trash collectors, go to additional details screen
-      navigateTo('trashCollectorDetails', userData);
+      navigateTo("trashCollectorDetails", userData);
     }
   };
 
@@ -233,7 +234,7 @@ function Register({ navigateTo }: RegisterProps) {
             className="block appearance-none w-full bg-white border border-gray-300 text-gray-700 py-3 px-4 pr-8 rounded-xl leading-tight focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
             value={accountType}
             onChange={(e) =>
-              setAccountType(e.target.value as 'Resident' | 'Trash Collector')
+              setAccountType(e.target.value as "Resident" | "Trash Collector")
             }
           >
             <option value="Resident">Resident</option>
@@ -254,12 +255,12 @@ function Register({ navigateTo }: RegisterProps) {
         onClick={handleRegister}
         className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-4 rounded-xl focus:outline-none focus:shadow-outline transition duration-200"
       >
-        {accountType === 'Resident' ? 'Register' : 'Next'}
+        {accountType === "Resident" ? "Register" : "Next"}
       </button>
       <p className="text-center text-gray-600 text-sm mt-4">
-        Already have an account?{' '}
+        Already have an account?{" "}
         <button
-          onClick={() => navigateTo('login')}
+          onClick={() => navigateTo("login")}
           className="text-emerald-500 hover:text-emerald-600 font-bold focus:outline-none"
         >
           Sign In
@@ -279,13 +280,13 @@ function TrashCollectorDetails({
   navigateTo,
   registrationData,
 }: TrashCollectorDetailsProps) {
-  const [location, setLocation] = useState('Kitchen corners, Malingo');
-  const [priceRateHighest, setPriceRateHighest] = useState('');
-  const [priceRateLowest, setPriceRateLowest] = useState('');
-  const [workingHoursStart, setWorkingHoursStart] = useState('');
-  const [workingHoursEnd, setWorkingHoursEnd] = useState('');
-  const [wasteType, setWasteType] = useState('Electronics');
-  const [error, setError] = useState('');
+  const [location, setLocation] = useState("Kitchen corners, Malingo");
+  const [priceRateHighest, setPriceRateHighest] = useState("");
+  const [priceRateLowest, setPriceRateLowest] = useState("");
+  const [workingHoursStart, setWorkingHoursStart] = useState("");
+  const [workingHoursEnd, setWorkingHoursEnd] = useState("");
+  const [wasteType, setWasteType] = useState("Electronics");
+  const [error, setError] = useState("");
   const { register } = useAuth();
   const router = useRouter();
 
@@ -297,7 +298,7 @@ function TrashCollectorDetails({
       !workingHoursStart ||
       !workingHoursEnd
     ) {
-      setError('Please fill in all fields');
+      setError("Please fill in all fields");
       return;
     }
 
@@ -308,7 +309,7 @@ function TrashCollectorDetails({
       !registrationData.password ||
       !registrationData.accountType
     ) {
-      setError('Missing registration data. Please start over.');
+      setError("Missing registration data. Please start over.");
       return;
     }
 
@@ -331,10 +332,10 @@ function TrashCollectorDetails({
 
     try {
       await register(completeUserData);
-      navigateTo('success');
-      router.push('/');
+      navigateTo("success");
+      router.push("/homepage");
     } catch {
-      setError('Registration failed. Please try again.');
+      setError("Registration failed. Please try again.");
     }
   };
 
@@ -342,7 +343,7 @@ function TrashCollectorDetails({
     <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md my-auto flex flex-col overflow-y-auto max-h-[90vh]">
       <div className="flex items-center mb-6">
         <button
-          onClick={() => navigateTo('register')}
+          onClick={() => navigateTo("register")}
           className="text-gray-600 hover:text-gray-800 mr-4"
         >
           <svg
@@ -462,9 +463,9 @@ function TrashCollectorDetails({
           Select the type of waste you collect
         </p>
         {[
-          { type: 'Electronics', icon: '🔋' },
-          { type: 'Plastic', icon: '🧴' },
-          { type: 'Organic', icon: '🍂' },
+          { type: "Electronics", icon: "🔋" },
+          { type: "Plastic", icon: "🧴" },
+          { type: "Organic", icon: "🍂" },
         ].map((item) => (
           <div key={item.type} className="flex items-center mb-2">
             <input
@@ -485,8 +486,8 @@ function TrashCollectorDetails({
                 className={`w-5 h-5 rounded-full border-2 flex items-center justify-center
                 ${
                   wasteType === item.type
-                    ? 'border-emerald-500 bg-emerald-500'
-                    : 'border-gray-300 bg-white'
+                    ? "border-emerald-500 bg-emerald-500"
+                    : "border-gray-300 bg-white"
                 }`}
               >
                 {wasteType === item.type && (
@@ -529,7 +530,7 @@ function Success() {
         Congratulations! You have been successfully registered.
       </p>
       <button
-        onClick={() => router.push('/')}
+        onClick={() => router.push("/homepage")}
         className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-4 rounded-xl focus:outline-none focus:shadow-outline transition duration-200"
       >
         Continue
