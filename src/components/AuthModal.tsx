@@ -1,9 +1,9 @@
 // components/AuthModal.tsx
-'use client';
+"use client";
 
-import AuthenticationApp from '@/app/authentication/page';
-import { useAuth } from '@/lib/contexts/AuthContext';
-import { X } from 'lucide-react';
+import AuthenticationApp from "@/app/(main)/authentication/page";
+import { useAuth } from "@/lib/contexts/AuthContext";
+import { X } from "lucide-react";
 
 export const AuthModal = () => {
   const { showAuthModal, setShowAuthModal } = useAuth();
