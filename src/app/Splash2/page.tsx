@@ -1,7 +1,6 @@
 import Image from "next/image";
 import React from "react";
 import site from "../OnboardingScreen/Frame 1.png";
-import arrow from "../OnboardingScreen/Vector.png";
 import Recycle from "../OnboardingScreen/Recycle.png";
 import cart from "../OnboardingScreen/cart.png";
 import gps from "../OnboardingScreen/Loc.png";
@@ -19,12 +18,12 @@ const SplashScreen2 = () => {
         />
       </div>
 
-      <div className="w-full m-0 p-0 flex justify-center items-center">
-        <p className="text-[#444444] py-4 px-0 m-0 text-center font-bold">
+      <div className="w-full m-0 p-4 flex justify-center items-center">
+        <p className="text-[#444444] py-1 px-0 m-0 text-center font-bold">
           Cameroon generates about 6 million tons of waste yearly, help us!!
         </p>
       </div>
-      <div className="text-center p-5">
+      <div className="text-center mt-2">
         <div className="inline-block text-left text-[#212121]">
           <div className="flex gap-1 p-2">
             <Image src={gps} alt="sign" />
