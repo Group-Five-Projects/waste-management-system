@@ -22,7 +22,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "My Next.js 13 PWA",
+  title: "Trash No Dey",
   description: "A Progressive Web App built with Next.js 13",
   viewport: "width=device-width, initial-scale=1",
   themeColor: "#000000",
@@ -38,11 +38,11 @@ export const metadata: Metadata = {
   formatDetection: {
     telephone: false,
   },
-  applicationName: "My Next.js 13 PWA",
+  applicationName: "Trash No Dey",
   openGraph: {
     type: "website",
-    siteName: "My Next.js 13 PWA",
-    title: "My Next.js 13 PWA",
+    siteName: "Trash No Dey",
+    title: "Trash No Dey",
     description: "A Progressive Web App built with Next.js 13",
   },
 };
@@ -55,21 +55,18 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${poppins.variable} ${geistSans.variable}`}>
       <body className={`${poppins.className} antialiased`}>
-       <AuthProvider>
+        <AuthProvider>
+          <CollectorProvider>
+            <MarketplaceProvider>
+              <ReportsProvider>
+                {children}
+                <AuthModal />
 
-       <CollectorProvider>
-        <MarketplaceProvider>
-        <ReportsProvider>
-        {children}
-        <AuthModal />
-
-        <BottomNav />
-        </ReportsProvider>
-        </MarketplaceProvider>
-        </CollectorProvider>
-       
-        </AuthProvider> 
-        
+                <BottomNav />
+              </ReportsProvider>
+            </MarketplaceProvider>
+          </CollectorProvider>
+        </AuthProvider>
       </body>
     </html>
   );
