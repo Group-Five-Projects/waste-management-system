@@ -1,26 +1,28 @@
-import React from 'react'
-import TrashImg from '../OnboardingScreen/Group 1.png'
-import Image from 'next/image'
-import Link from 'next/link'
-import arrow from '../OnboardingScreen/Vector.png'
+import React from "react";
+import TrashImg from "../OnboardingScreen/Group 1.png";
+import Image from "next/image";
+import Link from "next/link";
+import arrow from "../OnboardingScreen/Vector.png";
 
 const SplashScreen1 = () => {
   return (
     <div>
-     <div className="flex items-center justify-center h-screen">
-      <Image src={TrashImg} alt="trash can image" />
-     </div>
+      <div className="flex items-center justify-center h-screen">
+        <Image src={TrashImg} alt="trash can image" />
+      </div>
 
-       <div className='fixed bottom-0 left-0 right-0 flex justify-between items-center p-4'>
-        <p className="text-gray-700">Skip</p>
+      <div className="fixed bottom-0 left-0 right-0 flex justify-between items-center p-4">
+        <Link href="/homepage">
+          <p className="text-gray-700">Skip</p>
+        </Link>
         <Link href="/Splash2">
-          <div className='bg-[#00A884] p-2 rounded-full'>
-            <Image src={arrow} alt='arrow' width={24} height={24} />
+          <div className="bg-[#00A884] p-2 rounded-full">
+            <Image src={arrow} alt="arrow" width={24} height={24} />
           </div>
         </Link>
       </div>
-      </div>
-  )
-}
+    </div>
+  );
+};
 
-export default SplashScreen1
+export default SplashScreen1;

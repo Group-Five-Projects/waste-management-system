@@ -40,7 +40,9 @@ const SplashScreen2 = () => {
         </div>
       </div>
       <div className="fixed bottom-0 left-0 right-0 flex justify-between items-center p-4">
-        <p className="text-gray-700">Skip</p>
+        <Link href="/homepage">
+          <p className="text-gray-700">Skip</p>
+        </Link>
         <Link href="/homepage">
           <div className="bg-[#00A884] p-2 rounded-full">
             <Image src={arrow} alt="arrow" width={24} height={24} />
