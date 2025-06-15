@@ -7,7 +7,7 @@ import { ArrowRight } from "lucide-react";
 
 const SplashScreen1 = () => {
   return (
-    <div>
+    <div className="max-h-screen">
       <div className="flex items-center justify-center h-screen">
         <Image src={TrashImg} alt="trash can image" />
       </div>

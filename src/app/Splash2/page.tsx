@@ -10,7 +10,7 @@ import { ArrowRight } from "lucide-react";
 
 const SplashScreen2 = () => {
   return (
-    <div className="w-full h-full m-0 p-0">
+    <div className="w-full h-full max-h-full m-0 p-0">
       <div className="w-full m-0 p-0 block">
         <Image
           src={site}
@@ -46,7 +46,7 @@ const SplashScreen2 = () => {
         </Link>
         <Link href="/homepage">
           <div className="bg-[#00A884] p-2 rounded-full">
-            <ArrowRight color="white" width={16} height={16}/>
+            <ArrowRight color="white" width={16} height={16} />
           </div>
         </Link>
       </div>
