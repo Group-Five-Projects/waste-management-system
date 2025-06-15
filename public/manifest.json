@@ -3,8 +3,8 @@
   "short_name": "Trash No Dey",
   "description": "Your solution to trash overload",
   "start_url": "/",
-  "theme_color": "#8936FF",
-  "background_color": "#2EC6FE",
+  "theme_color": "#e3e0e5",
+  "background_color": "#ffffff",
   "icons": [
     {
       "purpose": "maskable",
